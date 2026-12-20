@@ -101,7 +101,7 @@ export default function Terminal({ variant }: { variant: "gate" | "inline" }) {
                 <strong>{person.name}</strong> — {person.role.toLowerCase()}, {person.base}.
               </>
             ) : (
-              <>Unlocked. Welcome in — type <Cmd>help</Cmd> any time.</>
+              <>Unlocked. Welcome in — type <Cmd>&quot;help&quot;</Cmd> any time.</>
             ),
           },
         ]
@@ -198,7 +198,7 @@ export default function Terminal({ variant }: { variant: "gate" | "inline" }) {
                 {"\n"}
               </Fragment>
             ))}
-            {gate ? <>The full story is inside — type <Cmd>unlock</Cmd>.</> : "Scrolling there…"}
+            {gate ? <>The full story is inside — type <Cmd>&quot;unlock&quot;</Cmd>.</> : "Scrolling there…"}
           </>
         );
         break;
@@ -269,13 +269,13 @@ export default function Terminal({ variant }: { variant: "gate" | "inline" }) {
         break;
       case "hello":
       case "hi":
-        push(input, "Hi! Type help to see what you can do.");
+        push(input, 'Hi! Type "help" to see what you can do.');
         break;
       case "clear":
         setEntries([]);
         break;
       case "lock":
-        if (gate) push(input, "Already locked. Type unlock to come in.");
+        if (gate) push(input, 'Already locked. Type "unlock" to come in.');
         else lock();
         break;
       case "unlock":
@@ -296,7 +296,7 @@ export default function Terminal({ variant }: { variant: "gate" | "inline" }) {
         push(
           input,
           <>
-            command not found: {head}. Type <Cmd>help</Cmd> to see what&apos;s here.
+            command not found: {head}. Type <Cmd>&quot;help&quot;</Cmd> to see what&apos;s here.
           </>
         );
     }
@@ -379,8 +379,8 @@ export default function Terminal({ variant }: { variant: "gate" | "inline" }) {
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="term-out mt-3"
             >
-              Type <Cmd>help</Cmd> to see what you can do here, or <Cmd>unlock</Cmd> to
-              step inside.
+              Type <Cmd>&quot;help&quot;</Cmd> to see what you can do here, or{" "}
+              <Cmd>&quot;unlock&quot;</Cmd> to step inside.
             </motion.p>
           )}
 
