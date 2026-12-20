@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("am-terminal-unlocked", "1"));
+});
+
 test.describe("Navigation", () => {
   test("clicking Hobbies link navigates to /hobbies", async ({ page }) => {
     await page.goto("/");
@@ -53,6 +57,8 @@ test.describe("Navigation", () => {
     page,
   }) => {
     await page.goto("/");
+    // Wait for the remembered unlock to open the full page.
+    await expect(page.getByRole("heading", { name: "Work Experience" })).toBeVisible();
     const btn = page.getByRole("button", { name: /scroll back to top/i });
     await expect(btn).toBeHidden();
 

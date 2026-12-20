@@ -9,11 +9,7 @@ jest.mock("framer-motion", () => {
       return React.createElement(tag, { ...rest, ref }, children);
     });
   return {
-    motion: {
-      div: makeMotion("div"),
-      button: makeMotion("button"),
-      section: makeMotion("section"),
-    },
+    motion: new Proxy({} as any, { get: (c: any, tag: string) => (c[tag] ??= makeMotion(tag)) }),
     AnimatePresence: ({ children }: any) => <>{children}</>,
   };
 });
@@ -95,11 +91,9 @@ describe("Hobbies – detail view", () => {
     expect(screen.queryByText("All Hobbies")).not.toBeInTheDocument();
   });
 
-  it("shows numbered rows in the detail item list", () => {
+  it("marks each row in the detail item list", () => {
     render(<Hobbies />);
     fireEvent.click(screen.getByRole("button", { name: /Side Projects/i }));
-    expect(screen.getByText("01")).toBeInTheDocument();
-    expect(screen.getByText("02")).toBeInTheDocument();
-    expect(screen.getByText("03")).toBeInTheDocument();
+    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(3);
   });
 });

@@ -21,8 +21,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b1014" },
-    { media: "(prefers-color-scheme: light)", color: "#e9ecee" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0e0c" },
+    { media: "(prefers-color-scheme: light)", color: "#f1efe7" },
   ],
 };
 
@@ -55,6 +55,9 @@ export default function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
+        <noscript>
+          <style>{`[data-locked="true"] .site-body{display:block!important}`}</style>
+        </noscript>
       </head>
       <body className="antialiased">
         <ThemeProvider>

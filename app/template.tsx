@@ -3,18 +3,19 @@
 import { motion, MotionConfig } from "framer-motion";
 
 /*
-  Page transition: a short "signal tune-in" — content settles into
-  focus as it rises. MotionConfig makes every framer-motion animation
-  site-wide respect the user's reduced-motion preference.
+  Page transition: a hard cut with a short fade, like a screen redraw.
+  Opacity only — a transform or filter here would make this wrapper the
+  containing block for the fixed navbar. MotionConfig makes every
+  framer-motion animation site-wide respect reduced motion.
 */
 export default function Template({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <motion.div
-        initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        exit={{ opacity: 0, y: -14, filter: "blur(6px)" }}
-        transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.18, ease: "linear" }}
       >
         {children}
       </motion.div>

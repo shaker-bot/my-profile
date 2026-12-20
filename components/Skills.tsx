@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import { SectionHeader } from "./SectionHeader";
-import { Corners } from "./hud";
 
 type Category = {
   title: string;
@@ -80,69 +79,42 @@ export default function Skills() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="relative py-20 sm:py-24 md:py-28 px-5 sm:px-6 md:px-10 scroll-mt-20"
-      style={{ background: "color-mix(in oklab, var(--surface) 72%, transparent)" }}
+      className="relative py-20 sm:py-24 md:py-28 px-5 sm:px-6 md:px-10 scroll-mt-16"
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <SectionHeader
-          index="02"
           heading={<>Skills &amp; Expertise</>}
           headingId="skills-heading"
-          status="Armed"
+          path="~/skills $ ls -l"
           description="The working inventory — languages, platforms, and the tools kept within arm's reach."
         />
 
-        {/* ── Module bay ── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* One table, one row per category: read across, not around. */}
+        <div className="border-2 border-[color:var(--border)]">
           {skillCategories.map((category, index) => (
             <motion.div
               key={category.title}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: index * 0.06, ease: [0.2, 0.7, 0.2, 1] }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              transition={{ duration: 0.25, delay: index * 0.04, ease: "linear" }}
               viewport={{ once: true }}
-              className="hud-panel armable group p-6 sm:p-7 flex flex-col"
+              className={`group grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-4 items-baseline px-6 sm:px-8 md:px-10 py-7 sm:py-9 transition-colors hover:bg-[color:var(--accent)] hover:text-[color:var(--accent-ink)] ${
+                index > 0 ? "border-t-2 border-[color:var(--border)]" : ""
+              }`}
             >
-              <Corners />
-
-              <div className="flex items-center justify-between mb-7">
-                <span className="index-num">
-                  MOD {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="text-[color:var(--muted)] transition-colors group-hover:text-[color:var(--accent)]">
-                  {category.glyph}
-                </span>
+              <div className="col-span-12 md:col-span-5 flex items-center gap-4">
+                <span className="shrink-0 opacity-70">{category.glyph}</span>
+                <h3 className="type-title text-2xl sm:text-3xl">{category.title}</h3>
               </div>
-
-              <h3 className="type-title text-xl sm:text-2xl text-[color:var(--foreground)] transition-colors group-hover:text-[color:var(--accent)] mb-5">
-                {category.title}
-              </h3>
-
-              <ul className="mt-auto flex flex-wrap gap-1.5">
+              <ul className="col-span-12 md:col-span-7 flex flex-wrap gap-x-7 gap-y-2">
                 {category.skills.map((skill) => (
-                  <li key={skill} className="chip text-[color:var(--foreground)]">
+                  <li key={skill} className="mono text-[1.05rem] sm:text-[1.15rem]">
                     {skill}
                   </li>
                 ))}
               </ul>
             </motion.div>
           ))}
-
-          {/* Expansion slot keeps the bay symmetrical on lg */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: skillCategories.length * 0.06, ease: [0.2, 0.7, 0.2, 1] }}
-            viewport={{ once: true }}
-            aria-hidden="true"
-            className="hidden lg:flex flex-col justify-between p-6 sm:p-7"
-            style={{ border: "1px dashed var(--border)" }}
-          >
-            <span className="index-num" style={{ color: "var(--muted-2)" }}>
-              MOD 06
-            </span>
-            <span className="meta">Expansion slot — awaiting next stack</span>
-          </motion.div>
         </div>
       </div>
     </section>

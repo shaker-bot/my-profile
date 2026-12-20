@@ -31,7 +31,7 @@ function Clock() {
   return (
     <span
       aria-hidden="true"
-      className="mono text-[0.7rem] tabular-nums text-[color:var(--muted)] hidden lg:inline"
+      className="mono text-[0.8rem] tabular-nums text-[color:var(--muted)] hidden lg:inline"
     >
       {now}
     </span>
@@ -111,20 +111,16 @@ export default function Navbar() {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
       aria-label="Primary"
-      className={`fixed top-0 left-0 right-0 z-50 transition-[background,border,backdrop-filter] duration-300 ${
-        scrolled ? "backdrop-blur-md shadow-md" : ""
-      }`}
+      className={`fixed top-0 left-0 right-0 z-50 ${scrolled ? "is-scrolled" : ""}`}
       style={{
-        background: scrolled || menuOpen
-          ? "color-mix(in oklab, var(--background) 92%, transparent)"
-          : "transparent",
-        borderBottom: `1px solid ${scrolled || menuOpen ? "var(--rule)" : "transparent"}`,
+        background: "var(--background)",
+        borderBottom: "2px solid var(--border)",
       }}
     >
       {/* Scroll telemetry — the registration bar doubles as a progress gauge */}
       <div
-        className="h-[3px]"
-        style={{ background: "color-mix(in oklab, var(--accent) 22%, transparent)" }}
+        className="h-[4px]"
+        style={{ background: "transparent" }}
         aria-hidden="true"
       >
         <div
@@ -132,20 +128,19 @@ export default function Navbar() {
           style={{
             background: "var(--accent)",
             transform: `scaleX(${progress})`,
-            boxShadow: "0 0 10px var(--glow)",
           }}
         />
       </div>
 
       <a
         href="#main-content"
-        className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-4 focus-visible:top-2 focus-visible:z-[60] focus-visible:px-3 focus-visible:py-1.5 focus-visible:font-mono focus-visible:text-xs focus-visible:uppercase focus-visible:tracking-[0.08em]"
+        className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-4 focus-visible:top-2 focus-visible:z-[60] focus-visible:px-3 focus-visible:py-1.5 focus-visible:font-mono focus-visible:text-sm"
         style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
       >
         Skip to content
       </a>
 
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 md:px-10 h-14 flex items-center justify-between gap-2">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-10 h-14 flex items-center justify-between gap-2">
         {/* ── Callsign ── */}
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -153,12 +148,12 @@ export default function Navbar() {
           className="group flex items-center gap-3 min-h-[44px] text-[color:var(--foreground)]"
         >
           <span
-            className="mono text-[0.8rem] font-medium px-2 py-1 leading-none transition-colors group-hover:text-[color:var(--accent-ink)] group-hover:bg-[color:var(--accent)]"
-            style={{ border: "1px solid var(--foreground)" }}
+            className="mono text-[0.85rem] font-medium px-2 py-1.5 leading-none transition-colors group-hover:bg-[color:var(--accent)] group-hover:text-[color:var(--accent-ink)]"
+            style={{ background: "var(--foreground)", color: "var(--background)" }}
           >
             AM
           </span>
-          <span className="hidden md:inline meta" aria-hidden="true">Abhishek Mathews</span>
+          <span className="hidden md:inline mono text-[0.85rem]" aria-hidden="true">abhishek-mathews</span>
         </button>
 
         {/* ── Section nav (desktop) ── */}
@@ -178,23 +173,21 @@ export default function Navbar() {
                         : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
                     }`}
                   >
-                    <span className="flex items-baseline gap-1.5">
-                      <span aria-hidden="true" className="mono text-[0.62rem] opacity-60">
-                        {link.num}
-                      </span>
-                      <span className="mono text-[0.78rem] uppercase tracking-[0.1em]">
+                    <span className="flex items-baseline gap-0">
+                      <span aria-hidden="true" className="mono text-[0.88rem] opacity-50">/</span>
+                      <span className="mono text-[0.88rem] lowercase">
                         {link.label}
                       </span>
                     </span>
                     {isActive ? (
                       <motion.span
                         layoutId="nav-underline"
-                        className="absolute left-3 right-3 bottom-1 h-px"
-                        style={{ background: "var(--accent)", boxShadow: "0 0 8px var(--glow)" }}
+                        className="absolute left-3 right-3 bottom-1 h-[2px]"
+                        style={{ background: "var(--accent)" }}
                       />
                     ) : (
                       <span
-                        className="absolute left-3 right-3 bottom-1 h-px scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
+                        className="absolute left-3 right-3 bottom-1 h-[2px] scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
                         style={{ background: "currentColor" }}
                       />
                     )}
@@ -207,12 +200,12 @@ export default function Navbar() {
                   href={`/${link.href}`}
                   className="group relative px-3 py-2 text-[color:var(--foreground)] hover:text-[color:var(--accent)] transition-colors"
                 >
-                  <span className="flex items-baseline gap-1.5">
-                    <span aria-hidden="true" className="mono text-[0.62rem] opacity-60">{link.num}</span>
-                    <span className="mono text-[0.78rem] uppercase tracking-[0.1em]">{link.label}</span>
+                  <span className="flex items-baseline gap-0">
+                    <span aria-hidden="true" className="mono text-[0.88rem] opacity-50">/</span>
+                    <span className="mono text-[0.88rem] lowercase">{link.label}</span>
                   </span>
                   <span
-                    className="absolute left-3 right-3 bottom-1 h-px scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
+                    className="absolute left-3 right-3 bottom-1 h-[2px] scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
                     style={{ background: "currentColor" }}
                   />
                 </Link>
@@ -227,18 +220,18 @@ export default function Navbar() {
                 : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
             }`}
           >
-            <span className="flex items-baseline gap-1.5">
-              <span aria-hidden="true" className="mono text-[0.62rem] opacity-60">04</span>
-              <span className="mono text-[0.78rem] uppercase tracking-[0.1em]">Hobbies</span>
+            <span className="flex items-baseline gap-0">
+              <span aria-hidden="true" className="mono text-[0.88rem] opacity-50">/</span>
+              <span className="mono text-[0.88rem] lowercase">Hobbies</span>
             </span>
             {pathname === "/hobbies" ? (
               <span
-                className="absolute left-3 right-3 bottom-1 h-px"
-                style={{ background: "var(--accent)", boxShadow: "0 0 8px var(--glow)" }}
+                className="absolute left-3 right-3 bottom-1 h-[2px]"
+                style={{ background: "var(--accent)" }}
               />
             ) : (
               <span
-                className="absolute left-3 right-3 bottom-1 h-px scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
+                className="absolute left-3 right-3 bottom-1 h-[2px] scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
                 style={{ background: "currentColor" }}
               />
             )}
@@ -250,10 +243,10 @@ export default function Navbar() {
           {mounted && <Clock />}
           <span
             aria-hidden="true"
-            className="hidden md:flex items-center gap-2 meta"
+            className="hidden md:flex items-center gap-2 mono text-[0.8rem]"
           >
             <StatusDot />
-            <span style={{ color: "var(--online)" }}>Online</span>
+            <span style={{ color: "var(--accent)" }}>online</span>
           </span>
 
           {/* Theme toggle */}
@@ -305,8 +298,8 @@ export default function Navbar() {
             transition={{ duration: 0.2 }}
             className="sm:hidden border-t"
             style={{
-              background: "color-mix(in oklab, var(--background) 96%, transparent)",
-              borderColor: "var(--rule)",
+              background: "var(--background)",
+              borderColor: "var(--border)",
             }}
           >
             <ul className="px-5 py-3">
@@ -324,17 +317,15 @@ export default function Navbar() {
                               ? "text-[color:var(--accent)]"
                               : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
                           }`}
-                          style={{ borderBottom: "1px solid var(--rule)" }}
+                          style={{ borderBottom: "2px solid var(--border)" }}
                         >
                           <span className="flex items-baseline gap-3">
-                            <span aria-hidden="true" className="mono text-[0.68rem] opacity-60">
-                              {link.num}
-                            </span>
+                            <span aria-hidden="true" className="mono text-sm opacity-50">~/</span>
                             <span className="type-title text-xl leading-none">
                               {link.label}
                             </span>
                           </span>
-                          <span aria-hidden="true" className="meta">
+                          <span aria-hidden="true" className="mono text-sm opacity-60">
                             {isActive ? "Here" : "Jump →"}
                           </span>
                         </button>
@@ -347,17 +338,15 @@ export default function Navbar() {
                         href={`/${link.href}`}
                         onClick={() => setMenuOpen(false)}
                         className="w-full flex items-baseline justify-between py-4 min-h-[44px] text-[color:var(--foreground)] hover:text-[color:var(--accent)] transition-colors"
-                        style={{ borderBottom: "1px solid var(--rule)" }}
+                        style={{ borderBottom: "2px solid var(--border)" }}
                       >
                         <span className="flex items-baseline gap-3">
-                          <span aria-hidden="true" className="mono text-[0.68rem] opacity-60">
-                            {link.num}
-                          </span>
+                          <span aria-hidden="true" className="mono text-sm opacity-50">~/</span>
                           <span className="type-title text-xl leading-none">
                             {link.label}
                           </span>
                         </span>
-                        <span aria-hidden="true" className="meta">Jump →</span>
+                        <span aria-hidden="true" className="mono text-sm opacity-60">Jump →</span>
                       </Link>
                     </li>
                   ))}
@@ -373,10 +362,10 @@ export default function Navbar() {
                   }`}
                 >
                   <span className="flex items-baseline gap-3">
-                    <span aria-hidden="true" className="mono text-[0.68rem] opacity-60">04</span>
+                    <span aria-hidden="true" className="mono text-sm opacity-50">~/</span>
                     <span className="type-title text-xl leading-none">Hobbies</span>
                   </span>
-                  <span aria-hidden="true" className="meta">
+                  <span aria-hidden="true" className="mono text-sm opacity-60">
                     {pathname === "/hobbies" ? "Here" : "Visit →"}
                   </span>
                 </Link>

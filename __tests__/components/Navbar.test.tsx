@@ -105,14 +105,14 @@ describe("Navbar – home page (/)", () => {
   it("adds a shadow class after scrolling past 20px", () => {
     render(<Navbar />);
     const nav = screen.getByRole("navigation");
-    expect(nav.className).not.toContain("shadow-md");
+    expect(nav.className).not.toContain("is-scrolled");
 
     act(() => {
       Object.defineProperty(window, "scrollY", { value: 30, writable: true });
       fireEvent.scroll(window);
     });
 
-    expect(nav.className).toContain("shadow-md");
+    expect(nav.className).toContain("is-scrolled");
   });
 });
 

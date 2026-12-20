@@ -9,9 +9,7 @@ jest.mock("framer-motion", () => {
       return React.createElement(tag, { ...rest, ref }, children);
     });
   return {
-    motion: {
-      button: makeMotion("button"),
-    },
+    motion: new Proxy({} as any, { get: (c: any, tag: string) => (c[tag] ??= makeMotion(tag)) }),
     AnimatePresence: ({ children }: any) => <>{children}</>,
   };
 });

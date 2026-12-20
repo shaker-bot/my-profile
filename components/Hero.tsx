@@ -1,54 +1,46 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Download } from "lucide-react";
 import Image from "next/image";
-import Topology from "./Topology";
-import { Corners, RegMark, StatusDot } from "./hud";
-
-const EASE = [0.2, 0.7, 0.2, 1] as const;
+import { RESUME_URL } from "./TerminalGate";
 
 const contactRows = [
   {
-    label: "Email",
+    label: "email",
     content: (
       <a
         href="mailto:abhishekd.mathews@gmail.com"
-        className="link-underline mono text-[0.82rem] text-[color:var(--foreground)] hover:text-[color:var(--accent)] break-all"
+        className="link-underline mono text-[0.9rem] break-all hover:text-[color:var(--accent)]"
       >
         abhishekd.mathews@gmail.com
       </a>
     ),
   },
   {
-    label: "Base",
-    content: (
-      <span className="mono text-[0.82rem] text-[color:var(--foreground)]">
-        McLean, VA
-      </span>
-    ),
+    label: "base",
+    content: <span className="mono text-[0.9rem]">McLean, VA</span>,
   },
   {
-    label: "Social",
+    label: "social",
     content: (
       <a
         href="https://linkedin.com/in/mathewsabhishek"
         target="_blank"
         rel="noopener noreferrer"
-        className="link-underline mono text-[0.82rem] text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
+        className="link-underline mono text-[0.9rem] hover:text-[color:var(--accent)]"
       >
         LinkedIn ↗
       </a>
     ),
   },
   {
-    label: "Code",
+    label: "code",
     content: (
       <a
         href="https://github.com/shaker-bot"
         target="_blank"
         rel="noopener noreferrer"
-        className="link-underline mono text-[0.82rem] text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
+        className="link-underline mono text-[0.9rem] hover:text-[color:var(--accent)]"
       >
         GitHub ↗
       </a>
@@ -59,208 +51,138 @@ const contactRows = [
 export default function Hero() {
   const reduceMotion = useReducedMotion();
 
-  const fadeUp = (delay: number, y = 18) =>
+  /* Lines print in, like output: a hard step, no easing. */
+  const print = (delay: number) =>
     reduceMotion
       ? {}
       : {
-          initial: { opacity: 0, y },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.6, delay, ease: EASE },
-        };
-
-  /* Name lines rise out of an overflow-hidden mask — a power-on wipe. */
-  const lineRise = (delay: number) =>
-    reduceMotion
-      ? {}
-      : {
-          initial: { y: "105%" },
-          animate: { y: "0%" },
-          transition: { duration: 0.7, delay, ease: EASE },
+          initial: { opacity: 0 },
+          animate: { opacity: 1 },
+          transition: { duration: 0.01, delay },
         };
 
   return (
     <section
+      id="hero"
       aria-labelledby="hero-heading"
-      className="relative pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 px-5 sm:px-6 md:px-10"
+      className="relative pt-24 sm:pt-28 pb-20 sm:pb-24 px-5 sm:px-6 md:px-10 scroll-mt-0 border-t-2 border-[color:var(--border)]"
     >
-      <div className="mx-auto max-w-6xl">
-        {/* ── Boot strip ── */}
-        <motion.div
-          {...fadeUp(0, 8)}
-          className="flex items-center justify-between gap-3 pb-3 mb-10 sm:mb-14"
-          style={{ borderBottom: "1px solid var(--rule)" }}
+      <div className="mx-auto max-w-7xl">
+        <motion.p {...print(0)} className="mono text-[0.9rem] text-[color:var(--muted)]">
+          <span className="text-[color:var(--accent)]">$</span> whoami
+        </motion.p>
+
+        <motion.h1
+          {...print(0.08)}
+          id="hero-heading"
+          className="type-display mt-5 text-[color:var(--foreground)] text-[clamp(3.1rem,11.6vw,10.5rem)]"
         >
-          <span className="flex items-center gap-2 meta">
-            <StatusDot />
-            <span style={{ color: "var(--online)" }}>System Online</span>
+          <span className="block">Abhishek</span>{" "}
+          <span className="block">
+            Mathews<span className="stop-block" aria-hidden="true" />
           </span>
-          <span className="meta hidden min-[480px]:inline">
-            Personnel File // AM-01
-          </span>
-          <span className="meta">Est. 2018</span>
-        </motion.div>
+        </motion.h1>
 
-        {/* ── Callsign ── */}
-        <motion.div {...fadeUp(0.05, 0)}>
-          <h1
-            id="hero-heading"
-            className="type-display text-[color:var(--foreground)] text-[clamp(3.4rem,14.5vw,11rem)]"
-          >
-            <span className="block overflow-hidden">
-              <motion.span className="block" {...lineRise(0.1)}>
-                Abhishek
-              </motion.span>
-            </span>{" "}
-            <span className="block overflow-hidden">
-              <motion.span className="block" {...lineRise(0.22)}>
-                Mathews<span className="stop-block" aria-hidden="true" />
-              </motion.span>
-            </span>
-          </h1>
-        </motion.div>
-
-        {/* ── Designation readout ── */}
-        <motion.div
-          {...fadeUp(0.32)}
-          className="mt-6 sm:mt-8 flex flex-wrap items-center gap-x-3 gap-y-1"
-        >
-          <span aria-hidden="true" className="mono text-sm sm:text-base text-[color:var(--muted-2)]">
-            &gt;&nbsp;role:
-          </span>
-          <h2 className="mono text-sm sm:text-base font-medium uppercase tracking-[0.1em] text-[color:var(--accent)]">
-            Senior Software Engineer
-          </h2>
-          <span className="caret" aria-hidden="true" />
-        </motion.div>
-
-        {/* ── Body grid ── */}
-        <div className="mt-10 sm:mt-14 grid grid-cols-12 gap-x-8 gap-y-12 items-start">
-          {/* Left: lede + CTAs + channels */}
+        <div className="mt-12 sm:mt-16 grid grid-cols-12 gap-x-0 lg:gap-x-10 gap-y-14 items-start">
+          {/* Left: role, lede, actions, contact */}
           <div className="col-span-12 lg:col-span-7">
-            <motion.div {...fadeUp(0.4)}>
-              <p className="text-lg sm:text-xl md:text-[1.375rem] leading-relaxed text-[color:var(--foreground)] max-w-2xl text-pretty">
-                A Senior Software Engineer with 8+ years of experience leading the
-                design and delivery of high-impact systems — specializing in cloud
-                infrastructure, DevOps, and full-stack development that has to
-                actually work at scale.
-              </p>
+            <motion.div {...print(0.16)} className="flex flex-wrap items-baseline gap-x-3">
+              <span aria-hidden="true" className="mono text-base text-[color:var(--accent)]">&gt;</span>
+              <h2 className="type-title text-2xl sm:text-3xl text-[color:var(--foreground)]">
+                Senior Software Engineer
+              </h2>
             </motion.div>
 
-            <motion.div
-              {...fadeUp(0.48)}
-              className="mt-10 flex flex-wrap items-center gap-3"
+            <motion.p
+              {...print(0.22)}
+              className="mt-6 text-lg sm:text-xl md:text-[1.4rem] leading-relaxed text-[color:var(--foreground)] max-w-2xl text-pretty"
             >
+              A Senior Software Engineer with 8+ years of experience leading the
+              design and delivery of high-impact systems — specializing in cloud
+              infrastructure, DevOps, and full-stack development that has to
+              actually work at scale.
+            </motion.p>
+
+            <motion.div {...print(0.28)} className="mt-10 flex flex-wrap items-center gap-4">
               <a
-                href="https://4y8e8soqjtsaruy1.public.blob.vercel-storage.com/AbhishekM_Resume_03132026.pdf"
+                href={RESUME_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Download resume PDF (opens in a new tab)"
-                className="group inline-flex items-center gap-3 px-5 py-3 min-h-[44px] mono text-xs font-medium uppercase tracking-[0.1em] transition-opacity hover:opacity-85"
-                style={{
-                  background: "var(--accent)",
-                  color: "var(--accent-ink)",
-                  boxShadow: "0 0 24px -6px var(--glow)",
-                }}
+                className="btn group"
               >
-                <Download className="w-4 h-4" aria-hidden="true" />
                 Download Resume
                 <span className="inline-shift" aria-hidden="true">↗</span>
               </a>
-
               <button
-                onClick={() => document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" })}
-                className="group inline-flex items-center gap-3 px-5 py-3 min-h-[44px] mono text-xs font-medium uppercase tracking-[0.1em] text-[color:var(--foreground)] transition-colors hover:text-[color:var(--accent)] hover:border-[color:var(--accent)]"
-                style={{ border: "1px solid var(--foreground)" }}
+                onClick={() =>
+                  document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" })
+                }
+                className="btn btn--ghost group"
               >
                 View My Work
-                <span className="inline-shift" aria-hidden="true">↓</span>
+                <span aria-hidden="true">↓</span>
               </button>
             </motion.div>
 
-            {/* Channel table */}
-            <motion.div
-              {...fadeUp(0.58)}
-              className="mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 gap-x-8"
-              style={{ borderTop: "1px solid var(--rule)" }}
+            {/* Contact table */}
+            <motion.dl
+              {...print(0.34)}
+              className="mt-14 grid grid-cols-1 sm:grid-cols-2 border-2 border-[color:var(--border)]"
             >
-              {contactRows.map((row) => (
+              {contactRows.map((row, i) => (
                 <div
                   key={row.label}
-                  className="flex items-baseline gap-4 py-3 min-w-0"
-                  style={{ borderBottom: "1px solid var(--rule)" }}
+                  className={`flex items-baseline gap-4 px-4 py-3.5 min-w-0 border-[color:var(--border)] ${
+                    i > 0 ? "border-t-2" : ""
+                  } ${i === 1 ? "sm:border-t-0 sm:border-l-2" : ""} ${
+                    i === 3 ? "sm:border-l-2" : ""
+                  }`}
                 >
-                  <span className="meta w-16 shrink-0">{row.label}</span>
-                  <span className="min-w-0">{row.content}</span>
+                  <dt className="meta w-14 shrink-0">{row.label}</dt>
+                  <dd className="min-w-0">{row.content}</dd>
                 </div>
               ))}
-            </motion.div>
+            </motion.dl>
           </div>
 
-          {/* Right: viewfinder + telemetry */}
-          <div className="col-span-12 lg:col-span-4 lg:col-start-9">
-            <motion.div
-              {...fadeUp(0.44, 24)}
-              className="max-w-sm mx-auto lg:mx-0 lg:max-w-none"
-            >
-              <div className="relative">
-                <div
-                  className="portrait-frame scan-frame relative aspect-[4/5] overflow-hidden"
-                  style={{ boxShadow: "0 0 0 1px var(--rule)" }}
-                >
-                  <Image
-                    src="/IMG-1327.jpg"
-                    alt="Abhishek Mathews"
-                    fill
-                    sizes="(max-width: 1024px) 60vw, 26vw"
-                    className="portrait-img object-cover object-right"
-                    priority
-                  />
-                </div>
-                <Corners />
-              </div>
-              <div className="mt-3 flex items-center justify-between">
-                <span className="meta">Portrait — 2024</span>
-                <span className="flex items-center gap-2">
-                  <RegMark />
-                  <span className="meta" aria-hidden="true">fig. 01</span>
-                </span>
-              </div>
-
-              {/* Telemetry readout */}
+          {/* Right: portrait + numbers */}
+          <motion.div
+            {...print(0.2)}
+            className="col-span-12 lg:col-span-4 lg:col-start-9"
+          >
+            <div className="max-w-sm mx-auto lg:mx-0 lg:max-w-none">
               <div
-                className="mt-6 grid grid-cols-3 text-center"
-                style={{ borderTop: "1px solid var(--rule)", borderBottom: "1px solid var(--rule)" }}
+                className="relative aspect-[4/5] overflow-hidden border-2 border-[color:var(--border)]"
+                style={{ boxShadow: "var(--shadow-hard)" }}
               >
-                <div className="py-3" style={{ borderRight: "1px solid var(--rule)" }}>
-                  <div className="led text-2xl text-[color:var(--accent)]">08+</div>
-                  <div className="meta mt-1">Years</div>
-                </div>
-                <div className="py-3" style={{ borderRight: "1px solid var(--rule)" }}>
-                  <div className="led text-2xl">05</div>
-                  <div className="meta mt-1">Roles</div>
-                </div>
-                <div className="py-3">
-                  <div className="led text-2xl">02</div>
-                  <div className="meta mt-1">Certs</div>
-                </div>
+                <Image
+                  src="/IMG-1327.jpg"
+                  alt="Abhishek Mathews"
+                  fill
+                  sizes="(max-width: 1024px) 80vw, 30vw"
+                  className="object-cover object-right"
+                  priority
+                />
               </div>
 
-              {/* System map */}
-              <div className="hud-panel mt-6 p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="meta">Sys.Map</span>
-                  <span className="meta" aria-hidden="true">
-                    auth path <span style={{ color: "var(--online)" }}>live</span>
-                  </span>
-                </div>
-                <Topology />
-                <div className="mt-1 flex items-center justify-between">
-                  <span className="meta" aria-hidden="true">fig. 02</span>
-                  <RegMark />
-                </div>
-              </div>
-            </motion.div>
-          </div>
+              <dl className="mt-8 grid grid-cols-3 border-2 border-[color:var(--border)]">
+                {[
+                  { n: "8+", l: "years" },
+                  { n: "5", l: "roles" },
+                  { n: "2", l: "AWS certs" },
+                ].map((s, i) => (
+                  <div
+                    key={s.l}
+                    className={`flex flex-col-reverse px-3 py-3 ${i > 0 ? "border-l-2 border-[color:var(--border)]" : ""}`}
+                  >
+                    <dt className="meta mt-1.5">{s.l}</dt>
+                    <dd className="type-display text-3xl sm:text-4xl">{s.n}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

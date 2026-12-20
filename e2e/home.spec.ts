@@ -1,7 +1,42 @@
 import { test, expect } from "@playwright/test";
 
+test.describe("Terminal intro", () => {
+  test("opens locked, with a hello and a pointer to help", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("hello.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Abhishek Mathews", level: 1 })).toBeHidden();
+  });
+
+  test("help lists the commands", async ({ page }) => {
+    await page.goto("/");
+    const prompt = page.getByRole("textbox", { name: "Type a command" });
+    await prompt.fill("help");
+    await prompt.press("Enter");
+    await expect(page.getByText("Commands you can run here:")).toBeVisible();
+  });
+
+  test("unlock opens the site", async ({ page }) => {
+    await page.goto("/");
+    const prompt = page.getByRole("textbox", { name: "Type a command" });
+    await prompt.fill("unlock");
+    await prompt.press("Enter");
+    await expect(page.getByRole("heading", { name: "Abhishek Mathews", level: 1 })).toBeVisible();
+  });
+
+  test("clicking unlock in the help list opens the site", async ({ page }) => {
+    await page.goto("/");
+    const prompt = page.getByRole("textbox", { name: "Type a command" });
+    await prompt.fill("help");
+    await prompt.press("Enter");
+    await page.getByRole("button", { name: "unlock", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Work Experience" })).toBeVisible();
+  });
+});
+
 test.describe("Home page", () => {
   test.beforeEach(async ({ page }) => {
+    // Skip the terminal gate: the site remembers an unlock per session.
+    await page.addInitScript(() => sessionStorage.setItem("am-terminal-unlocked", "1"));
     await page.goto("/");
   });
 

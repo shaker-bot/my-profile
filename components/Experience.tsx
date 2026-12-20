@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { SectionHeader } from "./SectionHeader";
-import { Corners, StatusDot } from "./hud";
 
 function calcTenure(period: string): string {
   const parts = period.split(" - ");
@@ -95,158 +93,89 @@ const experiences = [
   },
 ];
 
-/*
-  Drives the timeline rail's amber fill from scroll position: the fill
-  tracks how far the viewport's midpoint has descended through the log.
-*/
-function useTimelineProgress(ref: React.RefObject<HTMLDivElement | null>) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let raf = 0;
-    const update = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.height <= 0) return;
-      const passed = Math.min(
-        Math.max(window.innerHeight * 0.55 - rect.top, 0),
-        rect.height
-      );
-      el.style.setProperty("--tl-progress", String(passed / rect.height));
-    };
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [ref]);
-}
-
 export default function Experience() {
-  const logRef = useRef<HTMLDivElement>(null);
-  useTimelineProgress(logRef);
-
   return (
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="relative py-20 sm:py-24 md:py-28 px-5 sm:px-6 md:px-10 scroll-mt-20"
+      className="relative py-20 sm:py-24 md:py-28 px-5 sm:px-6 md:px-10 scroll-mt-16"
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <SectionHeader
-          index="01"
           heading="Work Experience"
           headingId="experience-heading"
-          status="Logged"
+          path="~/experience $ cat history.log"
           description="Identity, platform engineering, cloud cost, and consumer products — the systems and the teams that ship them."
         />
 
-        {/* ── Deployment log ── */}
-        <div ref={logRef} className="relative">
-          {/* Rail with scroll-driven fill */}
-          <div className="tl-rail hidden md:block" aria-hidden="true">
-            <div className="tl-fill" />
-          </div>
+        <ol className="border-2 border-[color:var(--border)]">
+          {experiences.map((exp, index) => {
+            const isActive = exp.period.endsWith("Present");
+            const tenure = calcTenure(exp.period);
+            return (
+              <motion.li
+                key={index}
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                transition={{ duration: 0.25, ease: "linear" }}
+                viewport={{ once: true, amount: 0.15 }}
+                className="log-row group grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-5 p-6 sm:p-8 md:p-10 transition-colors hover:bg-[color:var(--surface)]"
+              >
+                {/* When and where */}
+                <div className="col-span-12 md:col-span-3 flex flex-col gap-1.5">
+                  <span className="mono text-[0.95rem] text-[color:var(--foreground)] whitespace-nowrap">
+                    {exp.period}
+                  </span>
+                  {tenure && <span className="meta">· {tenure}</span>}
+                  <span className="meta">{exp.location}</span>
+                  {isActive && (
+                    <span className="mt-2 inline-flex items-center gap-2 mono text-[0.85rem] text-[color:var(--accent)]">
+                      <span className="status-dot" aria-hidden="true" />
+                      Current role
+                    </span>
+                  )}
+                </div>
 
-          <div className="space-y-6 sm:space-y-8">
-            {experiences.map((exp, index) => {
-              const isActive = exp.period.endsWith("Present");
-              return (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -16 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.05, ease: [0.2, 0.7, 0.2, 1] }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  className="relative md:pl-12"
-                >
-                  {/* Rail node */}
-                  <span
-                    className={`tl-node hidden md:block ${isActive ? "tl-node--active" : ""}`}
-                    aria-hidden="true"
-                  />
+                {/* What */}
+                <div className="col-span-12 md:col-span-9">
+                  <h3 className="type-title text-[2rem] sm:text-[2.6rem] md:text-5xl text-[color:var(--foreground)] transition-colors group-hover:text-[color:var(--accent)]">
+                    {exp.company}
+                  </h3>
+                  <p className="mono text-[0.95rem] mt-2 mb-7 text-[color:var(--muted)]">
+                    <span className="text-[color:var(--foreground)]">{exp.role}</span>
+                    {exp.badge && <> · {exp.badge}</>}
+                  </p>
 
-                  <div className="hud-panel armable group p-6 sm:p-8 md:p-10">
-                    <Corners />
-
-                    {/* Log line */}
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 mb-5">
-                      <span className="index-num">
-                        LOG {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span className="mono text-[0.82rem] text-[color:var(--foreground)] whitespace-nowrap">
-                        {exp.period}
-                      </span>
-                      {calcTenure(exp.period) && (
-                        <span className="meta">· {calcTenure(exp.period)}</span>
-                      )}
-                      <span className="meta">{exp.location}</span>
-                      {isActive && (
-                        <span
-                          className="chip ml-auto"
-                          style={{
-                            borderColor: "color-mix(in oklab, var(--online) 55%, var(--rule))",
-                            color: "var(--online)",
-                          }}
-                        >
-                          <StatusDot />
-                          Active
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                      <h3 className="type-title text-[1.6rem] sm:text-3xl md:text-[2.1rem] text-[color:var(--foreground)] transition-colors group-hover:text-[color:var(--accent)]">
-                        {exp.company}
-                      </h3>
-                      {exp.badge && <span className="chip meta">{exp.badge}</span>}
-                    </div>
-
-                    <p className="mono text-[0.8rem] font-medium uppercase tracking-[0.1em] text-[color:var(--accent)] mt-1.5 mb-6">
-                      {exp.role}
-                    </p>
-
-                    <ol className="space-y-3 max-w-3xl">
-                      {exp.achievements.map((achievement, i) => (
-                        <li
-                          key={i}
-                          className="grid grid-cols-[auto,1fr] gap-4 text-[0.95rem] leading-relaxed text-[color:var(--foreground)]"
-                        >
-                          <span className="mono text-[0.7rem] text-[color:var(--muted)] pt-1 tabular-nums">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <span className="text-pretty">{achievement}</span>
-                        </li>
-                      ))}
-                    </ol>
-
-                    {exp.technologies && (
-                      <div
-                        className="mt-7 pt-5 grid grid-cols-1 md:grid-cols-[auto,1fr] gap-3 md:gap-6 items-baseline"
-                        style={{ borderTop: "1px solid var(--rule)" }}
+                  <ul className="space-y-3 max-w-3xl">
+                    {exp.achievements.map((achievement, i) => (
+                      <li
+                        key={i}
+                        className="grid grid-cols-[auto,1fr] gap-4 text-[1.02rem] leading-relaxed text-[color:var(--foreground)]"
                       >
-                        <span className="meta shrink-0">Technologies Used:</span>
-                        <ul className="flex flex-wrap gap-1.5" aria-label="Technologies used">
-                          {exp.technologies.split(",").map((tech) => (
-                            <li key={tech.trim()} className="chip text-[color:var(--muted)]">
-                              {tech.trim()}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
+                        <span aria-hidden="true" className="mono text-[color:var(--accent)]">—</span>
+                        <span className="text-pretty">{achievement}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {exp.technologies && (
+                    <div className="mt-8 grid grid-cols-1 md:grid-cols-[auto,1fr] gap-2 md:gap-5 items-baseline">
+                      <span className="meta shrink-0">Technologies Used:</span>
+                      <ul className="flex flex-wrap gap-x-1 gap-y-1.5" aria-label="Technologies used">
+                        {exp.technologies.split(",").map((tech, i, all) => (
+                          <li key={tech.trim()} className="mono text-[0.85rem] text-[color:var(--muted)]">
+                            <span className="text-[color:var(--foreground)]">{tech.trim()}</span>
+                            {i < all.length - 1 && <span aria-hidden="true">,</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </motion.li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

@@ -2,64 +2,57 @@
 
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
-import { RegMark } from "./hud";
 
 type Props = {
-  index: string;
+  /** Kept for API compatibility; numbering is no longer shown. */
+  index?: string;
   heading: ReactNode;
   headingId: string;
   description: ReactNode;
-  /** Flavor readout shown on the module strip, e.g. "LOGGED". */
+  /** The section's path in the terminal, e.g. "~/experience". */
+  path?: string;
+  /** Kept for API compatibility; unused in this theme. */
   status?: string;
   className?: string;
 };
 
+/*
+  A section opens on an inverted slab: the heading in wide capitals,
+  the section's path as the window title, one line of description.
+*/
 export function SectionHeader({
-  index,
   heading,
   headingId,
   description,
-  status = "NOMINAL",
+  path,
   className = "mb-12 sm:mb-16",
 }: Props) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      transition={{ duration: 0.3, ease: "linear" }}
       viewport={{ once: true }}
-      className={className}
+      className={`slab -mx-5 sm:-mx-6 md:mx-0 px-5 sm:px-8 md:px-10 pt-10 pb-8 sm:pt-14 sm:pb-10 ${className}`}
     >
-      {/* ── Module strip ── */}
-      <div
-        className="flex items-center justify-between gap-4 pb-3 mb-8 sm:mb-10"
-        style={{ borderBottom: "1px solid var(--rule)" }}
-      >
-        <span className="flex items-center gap-3">
-          <RegMark />
-          <span className="index-num">MODULE {index}</span>
-        </span>
-        <span className="flex items-center gap-3">
-          <span className="meta hidden sm:inline">
-            STATUS: <span style={{ color: "var(--online)" }}>{status}</span>
-          </span>
-          <RegMark />
-        </span>
-      </div>
-
-      <div className="grid grid-cols-12 gap-x-8 gap-y-5 items-end">
-        <div className="col-span-12 md:col-span-8">
+      <div className="grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-5 items-end">
+        <div className="col-span-12 lg:col-span-8">
           <h2
             id={headingId}
-            className="type-display text-[2.5rem] sm:text-6xl md:text-7xl text-[color:var(--foreground)]"
+            className="type-display text-[clamp(2.4rem,7vw,5.75rem)] text-balance"
           >
             {heading}
           </h2>
         </div>
-        <div className="col-span-12 md:col-span-4">
-          <p className="text-[0.95rem] leading-relaxed text-[color:var(--muted)] md:text-right max-w-sm md:ml-auto text-pretty">
+        <div className="col-span-12 lg:col-span-4">
+          <p className="text-base leading-relaxed lg:text-right max-w-sm lg:ml-auto text-pretty opacity-80">
             {description}
           </p>
+          {path && (
+            <p className="mono text-[0.85rem] mt-3 lg:text-right opacity-60" aria-hidden="true">
+              {path}
+            </p>
+          )}
         </div>
       </div>
     </motion.div>

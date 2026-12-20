@@ -130,21 +130,21 @@ export default function Hobbies() {
       aria-labelledby="hobbies-heading"
       className="relative min-h-screen px-5 sm:px-6 md:px-10 pt-24 sm:pt-28 md:pt-32 pb-20 sm:pb-24"
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         {/* ── Module strip ── */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
           className="flex items-center justify-between gap-4 pb-3 mb-8 sm:mb-10"
-          style={{ borderBottom: "1px solid var(--rule)" }}
+          style={{ borderBottom: "2px solid var(--border)" }}
         >
           <span className="flex items-center gap-3">
             <RegMark />
-            <span className="index-num">MODULE 04</span>
+            <span className="index-num">~/hobbies</span>
           </span>
           <span className="flex items-center gap-3">
-            <span className="meta">Off-Duty</span>
+            <span className="meta">$ ls</span>
             <RegMark />
           </span>
         </motion.div>
@@ -154,7 +154,7 @@ export default function Hobbies() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.05, ease: [0.2, 0.7, 0.2, 1] }}
-          className="grid grid-cols-12 gap-x-8 gap-y-5 mb-12 sm:mb-16 items-end"
+          className="grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-5 mb-12 sm:mb-16 items-end"
         >
           <div className="col-span-12 md:col-span-8">
             <h1
@@ -202,9 +202,7 @@ export default function Hobbies() {
                         <Corners />
 
                         <div className="flex items-center justify-between mb-8">
-                          <span className="index-num">
-                            SLOT {String(index + 1).padStart(2, "0")}
-                          </span>
+                          <span className="index-num" aria-hidden="true">~/</span>
                           <Icon
                             className="w-4 h-4 text-[color:var(--muted)] transition-colors group-hover:text-[color:var(--accent)]"
                             aria-hidden="true"
@@ -231,10 +229,10 @@ export default function Hobbies() {
                   <div
                     aria-hidden="true"
                     className="hidden lg:flex flex-col justify-between p-6 sm:p-7"
-                    style={{ border: "1px dashed var(--border)" }}
+                    style={{ border: "2px dashed var(--border)" }}
                   >
                     <span className="index-num" style={{ color: "var(--muted-2)" }}>
-                      SLOT 06
+                      ./next
                     </span>
                     <span className="meta">— and whatever ships next</span>
                   </div>
@@ -268,8 +266,8 @@ export default function Hobbies() {
 
                 {/* Detail head */}
                 <div
-                  className="grid grid-cols-12 gap-x-8 gap-y-4 pb-8 mb-2 items-end"
-                  style={{ borderBottom: "1px solid var(--rule)" }}
+                  className="grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-4 pb-8 mb-2 items-end"
+                  style={{ borderBottom: "2px solid var(--border)" }}
                 >
                   <div className="col-span-12 md:col-span-8">
                     <div className="flex items-center gap-3 mb-3">
@@ -298,10 +296,10 @@ export default function Hobbies() {
                       key={i}
                       variants={listItem}
                       className="grid grid-cols-[auto,1fr,auto] items-baseline gap-6 py-5 hover:bg-[color:var(--surface)] transition-colors"
-                      style={{ borderBottom: "1px solid var(--rule)" }}
+                      style={{ borderBottom: "2px solid var(--border)" }}
                     >
                       <span className="index-num w-8 tabular-nums">
-                        {String(i + 1).padStart(2, "0")}
+                        —
                       </span>
                       <div className="min-w-0">
                         <p className="type-title text-lg md:text-xl text-[color:var(--foreground)] truncate">
@@ -315,7 +313,7 @@ export default function Hobbies() {
                       </div>
                       {hobbyItem.tag && (
                         <span
-                          className="chip whitespace-nowrap uppercase tracking-[0.08em]"
+                          className="chip whitespace-nowrap"
                           style={tagStyle(hobbyItem.tag)}
                         >
                           {hobbyItem.tag}

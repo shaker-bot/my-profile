@@ -1,14 +1,16 @@
 # Abhishek Mathews - Resume Website
 
 A resume website built with Next.js, TypeScript, and Framer Motion, designed as
-a mission-control console ("Control Plane") for a career in cloud infrastructure
-and identity systems: Archivo compressed to its condensed width for display type,
-IBM Plex Mono carrying all instrumentation, amber phosphor on deep console ink
-(dark, default) and a drafting-paper light theme.
+one terminal session ("Brutal Terminal"): visitors land on a browser terminal
+that says hello and asks them to type "help"; `unlock` (or any section name)
+opens the site below it. Archivo at its widest, heaviest cut for the name and
+section slabs, IBM Plex Mono for every prompt and path, phosphor green on carbon
+(dark, default) and carbon on printer paper (light). 2px ink borders, square
+corners, offset buttons, still scanlines as the one texture.
 
 ## Features
 
-- **Console Backdrop**: Fixed blueprint grid, range rings, radar sweep, and film grain — pure CSS, no requests
+- **Terminal Intro**: A working prompt with `help`, `whoami`, `ls`, section jumps, `contact`, `resume`, `theme`, `clear` and `unlock`; tab completion and history. A small "skip intro" link stays for phones and screen readers
 - **System Graphics**: A self-drawing system topology (SYS.MAP) with a live auth path, HUD corner brackets, a portrait viewfinder with scan sweep, and rotating certification stamps
 - **Scroll Telemetry**: The navbar registration bar doubles as a scroll progress gauge, and the experience log's timeline rail fills as you read
 - **Purposeful Motion**: A power-on hero entrance, quiet scroll reveals, a specialties ticker, and hover micro-interactions — all frozen under `prefers-reduced-motion`

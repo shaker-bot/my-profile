@@ -30,14 +30,7 @@ jest.mock("framer-motion", () => {
       return React.createElement(tag, { ...rest, ref }, children);
     });
   return {
-    motion: {
-      div: makeMotion("div"),
-      a: makeMotion("a"),
-      button: makeMotion("button"),
-      nav: makeMotion("nav"),
-      span: makeMotion("span"),
-      section: makeMotion("section"),
-    },
+    motion: new Proxy({} as any, { get: (c: any, tag: string) => (c[tag] ??= makeMotion(tag)) }),
     AnimatePresence: ({ children }: React.PropsWithChildren) => <>{children}</>,
     useReducedMotion: () => false,
   };
@@ -64,13 +57,18 @@ describe("Home Page", () => {
     render(<Home />);
   });
 
+  it("opens on the terminal, with the site locked", () => {
+    expect(screen.getByRole("region", { name: "Terminal" })).toBeInTheDocument();
+    expect(document.querySelector("[data-locked]")).toHaveAttribute("data-locked", "true");
+  });
+
   it("renders the main element", () => {
     const main = document.querySelector("main");
     expect(main).toBeInTheDocument();
   });
 
   it("renders the Hero section", () => {
-    expect(screen.getByText("Abhishek Mathews")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /Abhishek\s*Mathews/i })).toBeInTheDocument();
   });
 
   it("renders the Experience section", () => {
@@ -95,7 +93,7 @@ describe("Home Page", () => {
     expect(main).toBeInTheDocument();
 
     // Verify key content from each section exists
-    expect(screen.getByText("Abhishek Mathews")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /Abhishek\s*Mathews/i })).toBeInTheDocument();
     expect(screen.getByText("Work Experience")).toBeInTheDocument();
     expect(screen.getAllByText("Education").length).toBeGreaterThan(0);
     expect(screen.getByText("Skills & Expertise")).toBeInTheDocument();
