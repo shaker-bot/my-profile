@@ -37,6 +37,12 @@ test.describe("Terminal intro", () => {
     await expect(page.locator("#experience")).toBeInViewport({ ratio: 0.1 });
   });
 
+  test("Skip intro unlocks the site", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Skip intro" }).click();
+    await expect(page.getByRole("heading", { name: "Abhishek Mathews", level: 1 })).toBeVisible();
+  });
+
   test("the navbar terminal button brings the terminal back", async ({ page }) => {
     await page.addInitScript(() => sessionStorage.setItem("am-unlocked", "1"));
     await page.goto("/");

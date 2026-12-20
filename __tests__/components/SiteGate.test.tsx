@@ -84,10 +84,17 @@ describe("SiteGate terminal", () => {
     expect(sessionStorage.getItem("am-unlocked")).toBe("1");
   });
 
-  it("asks for \"help\" and offers no shortcut past the terminal", () => {
+  it("asks for \"help\" with no command shortcut buttons", () => {
     renderGate();
     expect(screen.getByText('"help"')).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /open the site/i })).not.toBeInTheDocument();
+  });
+
+  it("offers a discreet Skip intro control", () => {
+    renderGate();
+    fireEvent.click(screen.getByRole("button", { name: "Skip intro" }));
+    act(() => jest.runAllTimers());
+    expect(screen.getByRole("heading", { name: "Site content" })).toBeInTheDocument();
   });
 
   it("skips the terminal when already unlocked this session", () => {

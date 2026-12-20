@@ -103,6 +103,14 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               exit={reduceMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: { duration: 0.6, ease: [0.4, 0, 0.2, 1], delay: 0.15 } }}
             >
+              {/* A quiet way past the terminal for phones and screen readers */}
+              <button
+                type="button"
+                onClick={() => unlock()}
+                className="absolute top-4 right-4 sm:top-6 sm:right-6 px-3 py-2 rounded-full text-[0.875rem] text-[color:var(--muted-2)] hover:text-[color:var(--foreground)] transition-colors"
+              >
+                Skip intro
+              </button>
               <motion.div
                 className="w-full max-w-[780px]"
                 initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.985 }}
