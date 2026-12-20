@@ -78,6 +78,12 @@ describe("Terminal gate", () => {
     expect(screen.queryByRole("button", { name: "help" })).not.toBeInTheDocument();
   });
 
+  it("keeps a discreet skip link for phones and screen readers", () => {
+    renderAndFinishTyping();
+    fireEvent.click(screen.getByRole("button", { name: "Skip intro" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("skips the gate when already unlocked this session", () => {
     sessionStorage.setItem(UNLOCK_KEY, "1");
     render(<Home />);

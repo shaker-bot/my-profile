@@ -11,7 +11,7 @@ import Terminal from "./Terminal";
   terminal window itself docks into the hero below.
 */
 export default function TerminalGate() {
-  const { unlocked } = useSiteLock();
+  const { unlocked, unlock } = useSiteLock();
 
   return (
     <AnimatePresence>
@@ -26,6 +26,15 @@ export default function TerminalGate() {
           aria-modal="true"
           aria-label="Welcome terminal"
         >
+          {/* Discreet way out for phones and screen readers; on desktop it
+              only appears when focused with the keyboard. */}
+          <button
+            type="button"
+            onClick={unlock}
+            className="absolute right-4 top-3 z-10 min-h-[44px] px-2 text-[0.9rem] text-[color:var(--muted)] hover:text-[color:var(--foreground)] md:sr-only md:focus:not-sr-only"
+          >
+            Skip intro
+          </button>
           <div className="min-h-full flex flex-col items-center justify-center px-5 py-10 sm:py-16">
             <motion.div
               className="w-full max-w-[44rem]"
