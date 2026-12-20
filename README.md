@@ -1,117 +1,154 @@
-# Abhishek Mathews - Resume Website
+# Abhishek Mathews: personal site
 
-A resume website built with Next.js, TypeScript, and Framer Motion, designed as
-a mission-control console ("Control Plane") for a career in cloud infrastructure
-and identity systems: Archivo compressed to its condensed width for display type,
-IBM Plex Mono carrying all instrumentation, amber phosphor on deep console ink
-(dark, default) and a drafting-paper light theme.
+My personal site and resume, built with Next.js 15, TypeScript, Tailwind CSS
+and Framer Motion, and exported as a fully static site.
 
-## Features
+The design is dark and quiet: glass panels on near-black, a single champagne
+accent, Familjen Grotesk for text and IBM Plex Mono for the terminal. All fonts
+are self-hosted from `public/fonts`, so the site makes no third-party requests.
 
-- **Console Backdrop**: Fixed blueprint grid, range rings, radar sweep, and film grain — pure CSS, no requests
-- **System Graphics**: A self-drawing system topology (SYS.MAP) with a live auth path, HUD corner brackets, a portrait viewfinder with scan sweep, and rotating certification stamps
-- **Scroll Telemetry**: The navbar registration bar doubles as a scroll progress gauge, and the experience log's timeline rail fills as you read
-- **Purposeful Motion**: A power-on hero entrance, quiet scroll reveals, a specialties ticker, and hover micro-interactions — all frozen under `prefers-reduced-motion`
-- **Responsive Design**: Works seamlessly on desktop, tablet, and mobile devices
-- **Dark Mode Support**: Dark-first console theme with a daylight-ops light theme, driven by CSS variables with a manual toggle
-- **Accessible**: Skip link, semantic landmarks, decorative chrome kept `aria-hidden`, and visible focus states
-- **Static Export**: Can be exported as static HTML for easy deployment
+## What's on the site
 
-## Getting Started
+- **Terminal intro.** The home page opens behind a small shell. Type `help` to
+  see the commands, or `open` to unlock the site. The page is rendered
+  underneath the whole time, so it stays crawlable, and it stays unlocked for
+  the rest of the browser session. A small "Skip intro" link covers phones and
+  screen readers, and the terminal button in the navbar brings the shell back.
+- **Home page.** Hero with photo, resume download and contact links; highlights
+  (outcomes from my Capital One work); experience timeline with tenure worked
+  out from each role's dates; skills; education and certifications; a pointer
+  to the Hobbies page; and a contact footer.
+- **Projects page** (`/projects`). My side projects, Dawa and Mashle, with
+  screenshots, a short write-up, the tools each one uses, and links to the live
+  app and the repo.
+- **Hobbies page** (`/hobbies`). Video games, TV shows, reading, music and other things I do off
+  the clock.
+- **Back-to-top** control, page transitions, and scroll reveals. All motion
+  respects `prefers-reduced-motion`.
 
-### Prerequisites
+### Terminal commands
 
-- Node.js 18.x or later
-- npm or yarn
+| Command      | What it does                                   |
+| ------------ | ---------------------------------------------- |
+| `help`       | List the commands                              |
+| `whoami`     | A short introduction                           |
+| `experience` | Where I have worked                            |
+| `skills`     | Languages, platforms and tools                 |
+| `education`  | Degrees and certifications                     |
+| `projects`   | Side projects I'm building                     |
+| `hobbies`    | What I do off the clock                        |
+| `contact`    | Email, LinkedIn and GitHub                     |
+| `resume`     | Link to my resume (PDF)                        |
+| `clear`      | Clear the screen (or Ctrl+L)                   |
+| `open`       | Unlock the site, e.g. `open experience`, `open projects` |
 
-### Installation
+`open` accepts `experience`, `skills`, `education` and `contact` (scrolls to
+that section) or `projects` and `hobbies` (goes to that page). Tab completes a
+command, and the up and down arrows walk your history.
 
-1. Install dependencies:
+## Getting started
+
+You need Node.js 18.18 or later (Node 20+ recommended).
+
 ```bash
 npm install
-```
-
-### Development
-
-Run the development server:
-
-```bash
 npm run dev
 ```
 
-Or use the PowerShell script:
+Then open [http://localhost:3000](http://localhost:3000).
 
-```powershell
-.\start-dev.ps1
-```
+On Windows, `install-deps.ps1` and `start-dev.ps1` do the same two steps, and
+`add-to-path.ps1` adds Node.js to your user PATH. They use a hard-coded local
+folder path, so edit `Set-Location` in them before use.
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to see the site.
+## Scripts
 
-### Build
+| Script                  | What it does                                  |
+| ----------------------- | --------------------------------------------- |
+| `npm run dev`           | Start the dev server on port 3000             |
+| `npm run build`         | Build the static export into `out/`           |
+| `npm run lint`          | Run ESLint                                    |
+| `npm test`              | Run the Jest unit tests                       |
+| `npm run test:watch`    | Jest in watch mode                            |
+| `npm run test:coverage` | Jest with a coverage report                   |
+| `npm run test:e2e`      | Run the Playwright end-to-end tests           |
+| `npm run test:e2e:ui`   | Playwright in UI mode                         |
 
-Build the static site for production:
+Because `next.config.ts` sets `output: 'export'`, `npm start` (`next start`)
+does not serve the build. To preview a production build, serve the `out/`
+folder with any static server, for example `npx serve out`.
+
+## Testing
+
+- **Unit tests** live in `__tests__/` and use Jest with React Testing Library
+  in jsdom. `test-utils/motionMock.tsx` stubs Framer Motion so components
+  render without animation.
+- **End-to-end tests** live in `e2e/` (home, navigation, terminal, hobbies) and
+  use Playwright with Chromium. Playwright starts `npm run dev` itself, or
+  reuses one already running on port 3000. Most specs skip the terminal by
+  setting `sessionStorage["am-unlocked"] = "1"` before the page loads.
+
+To use a Chromium that's already installed instead of downloading one, point
+Playwright at it:
 
 ```bash
-npm run build
+PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome npm run test:e2e
 ```
 
-This will generate a static export in the `out` directory.
-
-### Start Production Server
-
-After building:
-
-```bash
-npm start
-```
-
-## Project Structure
+## Project structure
 
 ```
-claude-resume-site/
-├── app/
-│   ├── layout.tsx          # Root layout with metadata
-│   ├── page.tsx            # Main page combining all components
-│   └── globals.css         # Global styles
-├── components/
-│   ├── Hero.tsx            # Hero section with profile picture
-│   ├── Experience.tsx      # Work experience timeline
-│   ├── Education.tsx       # Education and certifications
-│   ├── Skills.tsx          # Skills categorized by type
-│   └── Footer.tsx          # Footer with social links
-├── public/                 # Static assets
-├── next.config.ts          # Next.js configuration
-├── tailwind.config.ts      # Tailwind CSS configuration
-└── tsconfig.json          # TypeScript configuration
+app/
+  layout.tsx            Root layout: metadata, font preloads, theme, backdrop
+  page.tsx              Home page, wrapped in the terminal gate
+  template.tsx          Page transition and site-wide reduced-motion config
+  projects/page.tsx     /projects
+  hobbies/page.tsx      /hobbies
+  globals.css           Design tokens (CSS variables), fonts, base styles
+components/
+  SiteGate.tsx          Locks the home page behind the terminal
+  Terminal.tsx          The terminal intro and its commands
+  Navbar.tsx            Section links, page tabs, terminal button, mobile menu
+  Hero.tsx  Highlights.tsx  Experience.tsx  Skills.tsx  Education.tsx
+  OffTheClock.tsx  Footer.tsx  Projects.tsx  Hobbies.tsx
+  SectionHeader.tsx  SystemBackdrop.tsx  BackToTop.tsx  ThemeProvider.tsx  hud.tsx
+lib/
+  profile.ts            Resume URL, contacts, experience, skills, education
+  projects.ts           Side projects
+  hobbies.ts            Hobbies
+public/                 Photo, project screenshots, fonts, icons, manifest
+__tests__/              Jest unit tests
+e2e/                    Playwright tests
 ```
 
-## Technologies Used
+## Updating content
 
-- **Next.js 15**: React framework for production
-- **TypeScript**: Type-safe JavaScript
-- **Tailwind CSS**: Utility-first CSS framework
-- **Framer Motion**: Animation library
-- **Lucide React**: Icon library
+Content lives in `lib/`, and both the page sections and the terminal read from
+it, so the two never disagree.
 
-## Customization
-
-To customize the content:
-
-1. **Personal Information**: Edit the data in [components/Hero.tsx](components/Hero.tsx)
-2. **Work Experience**: Modify the `experiences` array in [components/Experience.tsx](components/Experience.tsx)
-3. **Education**: Update the `education` array in [components/Education.tsx](components/Education.tsx)
-4. **Skills**: Customize `skillCategories` in [components/Skills.tsx](components/Skills.tsx)
-5. **Profile Picture**: Replace the placeholder in [components/Hero.tsx](components/Hero.tsx) with an actual image
+- **Experience, skills, education, certifications, contacts, resume link:**
+  `lib/profile.ts`. Tenure and "years at" labels are computed from each role's
+  `period`.
+- **Side projects:** `lib/projects.ts`. Screenshots go in `public/projects/`.
+- **Hobbies:** `lib/hobbies.ts`. Items still titled with a placeholder (such as
+  "Book Title") are hidden from the terminal.
+- **Hero copy and photo:** `components/Hero.tsx`, photo at
+  `public/IMG-1327.jpg`.
+- **Highlights:** the `outcomes` array in `components/Highlights.tsx`.
+- **Navigation:** `sectionLinks` and `pageLinks` in `components/Navbar.tsx`.
+  A new page should also be added to `PAGES` and `COMMANDS` in
+  `components/Terminal.tsx`, so the terminal can open it.
+- **Colors:** CSS variables at the top of `app/globals.css`. The site is dark
+  only (`ThemeProvider` forces the dark theme).
 
 ## Deployment
 
-This site can be deployed to:
+`npm run build` writes a static site to `out/`, which can go on any static
+host. On Vercel, connect the repo and it builds automatically; on Netlify or
+GitHub Pages, publish the `out/` folder.
 
-- **Vercel**: Connect your GitHub repo to Vercel for automatic deployments
-- **Netlify**: Deploy the `out` folder after running `npm run build`
-- **GitHub Pages**: Push the `out` folder to a gh-pages branch
-- **Any static hosting**: Upload the contents of `out` folder
+## Tech
 
-## License
-
-This project is open source and available for personal use.
+Next.js 15 (App Router, static export), React 18, TypeScript, Tailwind CSS 3,
+Framer Motion 11, next-themes, Lucide icons, Jest 30 with React Testing Library,
+and Playwright.
