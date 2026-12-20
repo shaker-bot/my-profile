@@ -14,7 +14,7 @@ test.describe("Hobbies page", () => {
   });
 
   test("navbar Hobbies link is highlighted as active", async ({ page }) => {
-    const hobbiesLink = page.getByRole("link", { name: "Hobbies" });
+    const hobbiesLink = page.getByRole("link", { name: "Hobbies", exact: true });
     await expect(hobbiesLink).toBeVisible();
     await expect(hobbiesLink).toHaveAttribute("aria-current", "page");
   });
@@ -26,6 +26,6 @@ test.describe("Hobbies page", () => {
   });
 
   test("footer renders on hobbies page", async ({ page }) => {
-    await expect(page.getByText("Let's Connect")).toBeVisible();
+    await expect(page.getByText("Let's connect")).toBeVisible();
   });
 });

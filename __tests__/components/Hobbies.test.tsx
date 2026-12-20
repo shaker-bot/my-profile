@@ -97,7 +97,7 @@ describe("Hobbies – detail view", () => {
 
   it("shows numbered rows in the detail item list", () => {
     render(<Hobbies />);
-    fireEvent.click(screen.getByRole("button", { name: /Side Projects/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Video Games/i }));
     expect(screen.getByText("01")).toBeInTheDocument();
     expect(screen.getByText("02")).toBeInTheDocument();
     expect(screen.getByText("03")).toBeInTheDocument();

@@ -1,26 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import Footer from "@/components/Footer";
 
-jest.mock("framer-motion", () => {
-  const React = require("react");
-  const makeMotion = (tag: string) =>
-    React.forwardRef(({ children, ...props }: any, ref: any) => {
-      const { initial, animate, exit, transition, viewport, whileHover, whileTap, whileInView, ...rest } = props;
-      return React.createElement(tag, { ...rest, ref }, children);
-    });
-  return {
-    motion: {
-      div: makeMotion("div"),
-      a: makeMotion("a"),
-    },
-    AnimatePresence: ({ children }: any) => <>{children}</>,
-  };
-});
+jest.mock("framer-motion", () => require("@/test-utils/motionMock"));
 
 describe("Footer", () => {
-  it("renders the Let's Connect heading", () => {
+  it("renders the Let's connect heading", () => {
     render(<Footer />);
-    expect(screen.getByText("Let's Connect")).toBeInTheDocument();
+    expect(screen.getByText("Let's connect")).toBeInTheDocument();
   });
 
   it("renders the LinkedIn link with an accessible label", () => {

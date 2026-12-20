@@ -1,80 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Music, Code, Gamepad2, Tv, ArrowLeft } from "lucide-react";
 import { Corners, RegMark } from "./hud";
+import { hobbies as baseHobbies, type Hobby as BaseHobby } from "@/lib/hobbies";
 
-interface HobbyItem {
-  title: string;
-  subtitle?: string;
-  tag?: string;
-}
+const ICONS: Record<string, React.ElementType> = {
+  "Video Games": Gamepad2,
+  "TV Shows": Tv,
+  "Reading": BookOpen,
+  "Music": Music,
+  "Side Projects": Code,
+};
 
-interface Hobby {
-  icon: React.ElementType;
-  title: string;
-  description: string;
-  items: HobbyItem[];
-}
+type Hobby = BaseHobby & { icon: React.ElementType };
 
-const hobbies: Hobby[] = [
-  {
-    icon: Gamepad2,
-    title: "Video Games",
-    description:
-      "From RPGs to competitive shooters — always up for a good story or a ranked grind.",
-    items: [
-      { title: "League of Legends", subtitle: "MOBA · 2009", tag: "Playing" },
-      { title: "Valorant",          subtitle: "Tactical FPS · 2020", tag: "Playing" },
-      { title: "Absolum",           subtitle: "Roguelite Beat 'em Up · 2025", tag: "Backlog" },
-    ],
-  },
-  {
-    icon: Tv,
-    title: "TV Shows",
-    description:
-      "A sucker for a well-written series. Always mid-rewatch of something and mid-watch of three other things.",
-    items: [
-      { title: "Law & Order: SVU", subtitle: "NBC · 1999",       tag: "Watching" },
-      { title: "Young Sherlock",   subtitle: "Prime Video · 2026", tag: "Watching" },
-      { title: "Superstore",       subtitle: "NBC · 2015",       tag: "Completed" },
-    ],
-  },
-  {
-    icon: BookOpen,
-    title: "Reading",
-    description:
-      "Fiction, tech, and everything in between. Currently working through a backlog of sci-fi classics.",
-    items: [
-      { title: "Book Title", subtitle: "Author · Year", tag: "Reading" },
-      { title: "Book Title", subtitle: "Author · Year", tag: "Completed" },
-      { title: "Book Title", subtitle: "Author · Year", tag: "Queue" },
-    ],
-  },
-  {
-    icon: Music,
-    title: "Music",
-    description:
-      "Listening across genres and occasionally picking up a guitar to make noise.",
-    items: [
-      { title: "Artist / Album", subtitle: "Genre · Year", tag: "On Repeat" },
-      { title: "Artist / Album", subtitle: "Genre · Year", tag: "Favorite" },
-      { title: "Artist / Album", subtitle: "Genre · Year", tag: "Discovery" },
-    ],
-  },
-  {
-    icon: Code,
-    title: "Side Projects",
-    description:
-      "Building things for fun — tools, experiments, and the occasional over-engineered solution to a simple problem.",
-    items: [
-      { title: "Project Name", subtitle: "Tech Stack", tag: "Active" },
-      { title: "Project Name", subtitle: "Tech Stack", tag: "Shipped" },
-      { title: "Project Name", subtitle: "Tech Stack", tag: "Paused" },
-    ],
-  },
-];
+const hobbies: Hobby[] = baseHobbies.map((h) => ({ ...h, icon: ICONS[h.title] ?? Code }));
 
 /* Status semantics for tag chips: running / done / queued. */
 const LIVE_TAGS = ["Playing", "Watching", "Reading", "On Repeat", "Active"];
@@ -131,30 +74,12 @@ export default function Hobbies() {
       className="relative min-h-screen px-5 sm:px-6 md:px-10 pt-24 sm:pt-28 md:pt-32 pb-20 sm:pb-24"
     >
       <div className="max-w-6xl mx-auto">
-        {/* ── Module strip ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
-          className="flex items-center justify-between gap-4 pb-3 mb-8 sm:mb-10"
-          style={{ borderBottom: "1px solid var(--rule)" }}
-        >
-          <span className="flex items-center gap-3">
-            <RegMark />
-            <span className="index-num">MODULE 04</span>
-          </span>
-          <span className="flex items-center gap-3">
-            <span className="meta">Off-Duty</span>
-            <RegMark />
-          </span>
-        </motion.div>
-
         {/* ── Page head ── */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.05, ease: [0.2, 0.7, 0.2, 1] }}
-          className="grid grid-cols-12 gap-x-8 gap-y-5 mb-12 sm:mb-16 items-end"
+          className="grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-5 mb-12 sm:mb-16 items-end"
         >
           <div className="col-span-12 md:col-span-8">
             <h1
@@ -201,10 +126,7 @@ export default function Hobbies() {
                       >
                         <Corners />
 
-                        <div className="flex items-center justify-between mb-8">
-                          <span className="index-num">
-                            SLOT {String(index + 1).padStart(2, "0")}
-                          </span>
+                        <div className="flex items-center mb-8">
                           <Icon
                             className="w-4 h-4 text-[color:var(--muted)] transition-colors group-hover:text-[color:var(--accent)]"
                             aria-hidden="true"
@@ -227,17 +149,16 @@ export default function Hobbies() {
                     );
                   })}
 
-                  {/* Expansion slot keeps the bay symmetrical on lg */}
-                  <div
-                    aria-hidden="true"
-                    className="hidden lg:flex flex-col justify-between p-6 sm:p-7"
-                    style={{ border: "1px dashed var(--border)" }}
+                  {/* The sixth card points to the full Projects page */}
+                  <Link
+                    href="/projects"
+                    className="hud-panel armable group hidden lg:flex flex-col justify-between p-6 sm:p-7"
                   >
-                    <span className="index-num" style={{ color: "var(--muted-2)" }}>
-                      SLOT 06
+                    <span className="text-[color:var(--muted)]">Building something?</span>
+                    <span className="type-title text-2xl sm:text-[1.75rem] group-hover:text-[color:var(--accent)] transition-colors">
+                      See my side projects <span className="inline-shift" aria-hidden="true">↗</span>
                     </span>
-                    <span className="meta">— and whatever ships next</span>
-                  </div>
+                  </Link>
                 </motion.div>
               </motion.div>
             ) : (
@@ -268,7 +189,7 @@ export default function Hobbies() {
 
                 {/* Detail head */}
                 <div
-                  className="grid grid-cols-12 gap-x-8 gap-y-4 pb-8 mb-2 items-end"
+                  className="grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-4 pb-8 mb-2 items-end"
                   style={{ borderBottom: "1px solid var(--rule)" }}
                 >
                   <div className="col-span-12 md:col-span-8">

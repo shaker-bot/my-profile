@@ -1,0 +1,128 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import SiteGate from "@/components/SiteGate";
+
+jest.mock("framer-motion", () => require("@/test-utils/motionMock"));
+
+function renderGate() {
+  return render(
+    <SiteGate>
+      <main>
+        <h2>Site content</h2>
+      </main>
+    </SiteGate>
+  );
+}
+
+const typeCommand = (cmd: string) => {
+  const input = screen.getByLabelText(/type a command/i);
+  fireEvent.change(input, { target: { value: cmd } });
+  fireEvent.keyDown(input, { key: "Enter" });
+};
+
+describe("SiteGate terminal", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    sessionStorage.clear();
+    delete document.documentElement.dataset.unlocked;
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it("greets the visitor and suggests help", () => {
+    renderGate();
+    expect(screen.getByText("Hello, I'm Abhishek Mathews.")).toBeInTheDocument();
+    expect(screen.getByText(/to see what you can do here/)).toBeInTheDocument();
+  });
+
+  it("hides the site from assistive tech while locked", () => {
+    renderGate();
+    expect(screen.queryByRole("heading", { name: "Site content" })).not.toBeInTheDocument();
+  });
+
+  it("lists commands on help", () => {
+    renderGate();
+    typeCommand("help");
+    expect(screen.getByText("Available commands:")).toBeInTheDocument();
+    expect(screen.getByText("Unlock the site. Try: open experience, open projects")).toBeInTheDocument();
+  });
+
+  it("answers unknown commands with a pointer to help", () => {
+    renderGate();
+    typeCommand("rm");
+    expect(screen.getByText(/command not found: rm/)).toBeInTheDocument();
+  });
+
+  it("prints contact links", () => {
+    renderGate();
+    typeCommand("contact");
+    expect(screen.getByRole("link", { name: "abhishekd.mathews@gmail.com" })).toHaveAttribute(
+      "href",
+      "mailto:abhishekd.mathews@gmail.com"
+    );
+  });
+
+  it("lists side projects with their links", () => {
+    renderGate();
+    typeCommand("projects");
+    expect(screen.getByText("Dawa")).toBeInTheDocument();
+    expect(screen.getByText("Mashle")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "mashle-nu.vercel.app" })).toHaveAttribute("href", "https://mashle-nu.vercel.app");
+    expect(screen.getAllByRole("link", { name: "source" })).toHaveLength(2);
+  });
+
+  it("lists hobbies without placeholder entries", () => {
+    renderGate();
+    typeCommand("hobbies");
+    expect(screen.getByText(/League of Legends \(playing\)/)).toBeInTheDocument();
+    expect(screen.queryByText(/Book Title/)).not.toBeInTheDocument();
+  });
+
+  it("lists projects and hobbies in help", () => {
+    renderGate();
+    typeCommand("help");
+    expect(screen.getByText("Side projects I'm building")).toBeInTheDocument();
+    expect(screen.getByText("What I do off the clock")).toBeInTheDocument();
+  });
+
+  it("clears the screen", () => {
+    renderGate();
+    typeCommand("help");
+    typeCommand("clear");
+    expect(screen.queryByText("Available commands:")).not.toBeInTheDocument();
+  });
+
+  it("completes a command with Tab", () => {
+    renderGate();
+    const input = screen.getByLabelText(/type a command/i) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "who" } });
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect(input.value).toBe("whoami");
+  });
+
+  it("unlocks the site on open and remembers it for the session", () => {
+    renderGate();
+    typeCommand("open");
+    act(() => jest.runAllTimers());
+    expect(screen.getByRole("heading", { name: "Site content" })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/type a command/i)).not.toBeInTheDocument();
+    expect(sessionStorage.getItem("am-unlocked")).toBe("1");
+  });
+
+  it("asks for \"help\" with no command shortcut buttons", () => {
+    renderGate();
+    expect(screen.getByText('"help"')).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /open the site/i })).not.toBeInTheDocument();
+  });
+
+  it("offers a discreet Skip intro control", () => {
+    renderGate();
+    fireEvent.click(screen.getByRole("button", { name: "Skip intro" }));
+    act(() => jest.runAllTimers());
+    expect(screen.getByRole("heading", { name: "Site content" })).toBeInTheDocument();
+  });
+
+  it("skips the terminal when already unlocked this session", () => {
+    document.documentElement.dataset.unlocked = "1";
+    renderGate();
+    expect(screen.getByRole("heading", { name: "Site content" })).toBeInTheDocument();
+  });
+});

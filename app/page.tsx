@@ -1,21 +1,26 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import Ticker from "@/components/Ticker";
+import Highlights from "@/components/Highlights";
 import Experience from "@/components/Experience";
 import Skills from "@/components/Skills";
 import Education from "@/components/Education";
+import OffTheClock from "@/components/OffTheClock";
 import Footer from "@/components/Footer";
+import SiteGate from "@/components/SiteGate";
 
 export default function Home() {
   return (
-    <main id="main-content" className="min-h-screen">
-      <Navbar />
-      <Hero />
-      <Ticker />
-      <Experience />
-      <Skills />
-      <Education />
-      <Footer />
-    </main>
+    <SiteGate>
+      <main id="main-content" className="min-h-screen overflow-x-clip">
+        <Navbar />
+        <Hero />
+        <Highlights />
+        <Experience />
+        <Skills />
+        <Education />
+        <OffTheClock />
+        <Footer />
+      </main>
+    </SiteGate>
   );
 }

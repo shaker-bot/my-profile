@@ -2,66 +2,41 @@
 
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
-import { RegMark } from "./hud";
 
 type Props = {
-  index: string;
+  /** Kept for compatibility; the dark premium design does not show indices. */
+  index?: string;
   heading: ReactNode;
   headingId: string;
   description: ReactNode;
-  /** Flavor readout shown on the module strip, e.g. "LOGGED". */
+  /** Kept for compatibility; not shown. */
   status?: string;
   className?: string;
 };
 
 export function SectionHeader({
-  index,
   heading,
   headingId,
   description,
-  status = "NOMINAL",
   className = "mb-12 sm:mb-16",
 }: Props) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
+      transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
       viewport={{ once: true }}
-      className={className}
+      className={`grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-4 items-end ${className}`}
     >
-      {/* ── Module strip ── */}
-      <div
-        className="flex items-center justify-between gap-4 pb-3 mb-8 sm:mb-10"
-        style={{ borderBottom: "1px solid var(--rule)" }}
+      <h2
+        id={headingId}
+        className="col-span-12 md:col-span-7 type-display text-[2.6rem] sm:text-6xl md:text-[4.5rem] text-balance"
       >
-        <span className="flex items-center gap-3">
-          <RegMark />
-          <span className="index-num">MODULE {index}</span>
-        </span>
-        <span className="flex items-center gap-3">
-          <span className="meta hidden sm:inline">
-            STATUS: <span style={{ color: "var(--online)" }}>{status}</span>
-          </span>
-          <RegMark />
-        </span>
-      </div>
-
-      <div className="grid grid-cols-12 gap-x-8 gap-y-5 items-end">
-        <div className="col-span-12 md:col-span-8">
-          <h2
-            id={headingId}
-            className="type-display text-[2.5rem] sm:text-6xl md:text-7xl text-[color:var(--foreground)]"
-          >
-            {heading}
-          </h2>
-        </div>
-        <div className="col-span-12 md:col-span-4">
-          <p className="text-[0.95rem] leading-relaxed text-[color:var(--muted)] md:text-right max-w-sm md:ml-auto text-pretty">
-            {description}
-          </p>
-        </div>
-      </div>
+        {heading}
+      </h2>
+      <p className="col-span-12 md:col-span-5 text-[1.0625rem] leading-relaxed text-[color:var(--muted)] max-w-md md:ml-auto text-pretty">
+        {description}
+      </p>
     </motion.div>
   );
 }
