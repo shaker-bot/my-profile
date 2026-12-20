@@ -57,7 +57,7 @@ export default function Footer() {
             style={{ borderBottom: `1px solid ${fgMix(18)}` }}
           >
             <span className="meta" style={{ color: "var(--ink-block-accent)" }}>
-              MODULE 05
+              MODULE 06
             </span>
             <span className="meta" style={{ color: fgMix(55) }}>
               Comms

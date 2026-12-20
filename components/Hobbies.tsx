@@ -69,9 +69,8 @@ const hobbies: Hobby[] = [
     description:
       "Building things for fun — tools, experiments, and the occasional over-engineered solution to a simple problem.",
     items: [
-      { title: "Project Name", subtitle: "Tech Stack", tag: "Active" },
-      { title: "Project Name", subtitle: "Tech Stack", tag: "Shipped" },
-      { title: "Project Name", subtitle: "Tech Stack", tag: "Paused" },
+      { title: "Dawa",   subtitle: "Expo · React Native · Vercel", tag: "Active" },
+      { title: "Mashle", subtitle: "Next.js · Postgres · Vercel",  tag: "Shipped" },
     ],
   },
 ];
@@ -141,7 +140,7 @@ export default function Hobbies() {
         >
           <span className="flex items-center gap-3">
             <RegMark />
-            <span className="index-num">MODULE 04</span>
+            <span className="index-num">MODULE 05</span>
           </span>
           <span className="flex items-center gap-3">
             <span className="meta">Off-Duty</span>

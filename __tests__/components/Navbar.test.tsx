@@ -75,6 +75,19 @@ describe("Navbar – home page (/)", () => {
     expect(hobbiesLink).toHaveAttribute("href", "/hobbies");
   });
 
+  it("renders the Projects link on the home page", () => {
+    render(<Navbar />);
+    const projectsLink = screen.getByRole("link", { name: "Projects" });
+    expect(projectsLink).toHaveAttribute("href", "/projects");
+  });
+
+  it("marks the Projects link as the current page on /projects", () => {
+    usePathname.mockReturnValue("/projects");
+    render(<Navbar />);
+    expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Hobbies" })).not.toHaveAttribute("aria-current");
+  });
+
   it("renders the dark mode toggle button after mount", async () => {
     render(<Navbar />);
     const toggleBtn = await screen.findByRole("button", { name: /toggle dark mode/i });

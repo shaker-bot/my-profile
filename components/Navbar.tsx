@@ -14,6 +14,12 @@ const sectionLinks = [
   { label: "Education",  href: "#education",  num: "03" },
 ];
 
+/* Standalone pages, shown after the home-page sections. */
+const pageLinks = [
+  { label: "Projects", href: "/projects", num: "04" },
+  { label: "Hobbies",  href: "/hobbies",  num: "05" },
+];
+
 /* Local console clock, rendered only after mount to stay hydration-safe. */
 function Clock() {
   const [now, setNow] = useState<string>(() =>
@@ -218,31 +224,37 @@ export default function Navbar() {
                 </Link>
               ))}
 
-          <Link
-            href="/hobbies"
-            aria-current={pathname === "/hobbies" ? "page" : undefined}
-            className={`group relative px-3 py-2 transition-colors ${
-              pathname === "/hobbies"
-                ? "text-[color:var(--accent)]"
-                : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
-            }`}
-          >
-            <span className="flex items-baseline gap-1.5">
-              <span aria-hidden="true" className="mono text-[0.62rem] opacity-60">04</span>
-              <span className="mono text-[0.78rem] uppercase tracking-[0.1em]">Hobbies</span>
-            </span>
-            {pathname === "/hobbies" ? (
-              <span
-                className="absolute left-3 right-3 bottom-1 h-px"
-                style={{ background: "var(--accent)", boxShadow: "0 0 8px var(--glow)" }}
-              />
-            ) : (
-              <span
-                className="absolute left-3 right-3 bottom-1 h-px scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
-                style={{ background: "currentColor" }}
-              />
-            )}
-          </Link>
+          {pageLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? "page" : undefined}
+                className={`group relative px-3 py-2 transition-colors ${
+                  isActive
+                    ? "text-[color:var(--accent)]"
+                    : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
+                }`}
+              >
+                <span className="flex items-baseline gap-1.5">
+                  <span aria-hidden="true" className="mono text-[0.62rem] opacity-60">{link.num}</span>
+                  <span className="mono text-[0.78rem] uppercase tracking-[0.1em]">{link.label}</span>
+                </span>
+                {isActive ? (
+                  <span
+                    className="absolute left-3 right-3 bottom-1 h-px"
+                    style={{ background: "var(--accent)", boxShadow: "0 0 8px var(--glow)" }}
+                  />
+                ) : (
+                  <span
+                    className="absolute left-3 right-3 bottom-1 h-px scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
+                    style={{ background: "currentColor" }}
+                  />
+                )}
+              </Link>
+            );
+          })}
         </div>
 
         {/* ── Telemetry + controls ── */}
@@ -361,26 +373,33 @@ export default function Navbar() {
                       </Link>
                     </li>
                   ))}
-              <li>
-                <Link
-                  href="/hobbies"
-                  onClick={() => setMenuOpen(false)}
-                  aria-current={pathname === "/hobbies" ? "page" : undefined}
-                  className={`w-full flex items-baseline justify-between py-4 min-h-[44px] transition-colors ${
-                    pathname === "/hobbies"
-                      ? "text-[color:var(--accent)]"
-                      : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
-                  }`}
-                >
-                  <span className="flex items-baseline gap-3">
-                    <span aria-hidden="true" className="mono text-[0.68rem] opacity-60">04</span>
-                    <span className="type-title text-xl leading-none">Hobbies</span>
-                  </span>
-                  <span aria-hidden="true" className="meta">
-                    {pathname === "/hobbies" ? "Here" : "Visit →"}
-                  </span>
-                </Link>
-              </li>
+              {pageLinks.map((link, i) => {
+                const isActive = pathname === link.href;
+                const isLast = i === pageLinks.length - 1;
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setMenuOpen(false)}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`w-full flex items-baseline justify-between py-4 min-h-[44px] transition-colors ${
+                        isActive
+                          ? "text-[color:var(--accent)]"
+                          : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
+                      }`}
+                      style={isLast ? undefined : { borderBottom: "1px solid var(--rule)" }}
+                    >
+                      <span className="flex items-baseline gap-3">
+                        <span aria-hidden="true" className="mono text-[0.68rem] opacity-60">{link.num}</span>
+                        <span className="type-title text-xl leading-none">{link.label}</span>
+                      </span>
+                      <span aria-hidden="true" className="meta">
+                        {isActive ? "Here" : "Visit →"}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </motion.div>
         )}
