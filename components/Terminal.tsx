@@ -327,14 +327,6 @@ export default function Terminal() {
             />
           </form>
 
-          <div className="mt-10 flex flex-wrap items-center gap-3 font-sans text-[0.95rem]">
-            <button type="button" className="button button--quiet" onClick={() => run("help")}>
-              Show commands
-            </button>
-            <button type="button" className="button" onClick={() => unlock()}>
-              Open the site
-            </button>
-          </div>
         </div>
       </div>
     </section>
