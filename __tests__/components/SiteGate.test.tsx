@@ -42,7 +42,7 @@ describe("SiteGate terminal", () => {
     renderGate();
     typeCommand("help");
     expect(screen.getByText("Available commands:")).toBeInTheDocument();
-    expect(screen.getByText("Unlock the site. Try: open experience")).toBeInTheDocument();
+    expect(screen.getByText("Unlock the site. Try: open experience, open projects")).toBeInTheDocument();
   });
 
   it("answers unknown commands with a pointer to help", () => {
@@ -58,6 +58,29 @@ describe("SiteGate terminal", () => {
       "href",
       "mailto:abhishekd.mathews@gmail.com"
     );
+  });
+
+  it("lists side projects with their links", () => {
+    renderGate();
+    typeCommand("projects");
+    expect(screen.getByText("Dawa")).toBeInTheDocument();
+    expect(screen.getByText("Mashle")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "mashle-nu.vercel.app" })).toHaveAttribute("href", "https://mashle-nu.vercel.app");
+    expect(screen.getAllByRole("link", { name: "source" })).toHaveLength(2);
+  });
+
+  it("lists hobbies without placeholder entries", () => {
+    renderGate();
+    typeCommand("hobbies");
+    expect(screen.getByText(/League of Legends \(playing\)/)).toBeInTheDocument();
+    expect(screen.queryByText(/Book Title/)).not.toBeInTheDocument();
+  });
+
+  it("lists projects and hobbies in help", () => {
+    renderGate();
+    typeCommand("help");
+    expect(screen.getByText("Side projects I'm building")).toBeInTheDocument();
+    expect(screen.getByText("What I do off the clock")).toBeInTheDocument();
   });
 
   it("clears the screen", () => {

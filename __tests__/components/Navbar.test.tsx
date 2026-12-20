@@ -43,6 +43,18 @@ describe("Navbar – home page (/)", () => {
     expect(screen.getByRole("link", { name: "Hobbies" })).toHaveAttribute("href", "/hobbies");
   });
 
+  it("renders the Projects page link", () => {
+    render(<Navbar />);
+    expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute("href", "/projects");
+  });
+
+  it("marks the Projects link as the current page on /projects", () => {
+    usePathname.mockReturnValue("/projects");
+    render(<Navbar />);
+    expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Hobbies" })).not.toHaveAttribute("aria-current");
+  });
+
   it("scrolls to top when AM is clicked", () => {
     render(<Navbar />);
     fireEvent.click(screen.getByRole("button", { name: "AM" }));

@@ -37,6 +37,15 @@ test.describe("Terminal intro", () => {
     await expect(page.locator("#experience")).toBeInViewport({ ratio: 0.1 });
   });
 
+  test("open projects goes to the Projects page", async ({ page }) => {
+    await page.goto("/");
+    const input = page.getByLabel(/type a command/i);
+    await input.fill("open projects");
+    await input.press("Enter");
+    await expect(page).toHaveURL(/\/projects/);
+    await expect(page.getByRole("heading", { name: "Dawa" })).toBeVisible();
+  });
+
   test("Skip intro unlocks the site", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Skip intro" }).click();

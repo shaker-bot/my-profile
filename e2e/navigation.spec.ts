@@ -13,6 +13,14 @@ test.describe("Navigation", () => {
     await expect(page.getByText("Video Games")).toBeVisible();
   });
 
+  test("clicking Projects link navigates to /projects", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Projects", exact: true }).click();
+    await expect(page).toHaveURL(/\/projects/);
+    await expect(page.getByRole("heading", { name: "Dawa" })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Dawa's Today screen/ })).toBeVisible();
+  });
+
   test("clicking AM logo on hobbies page scrolls to top (stays on page)", async ({
     page,
   }) => {

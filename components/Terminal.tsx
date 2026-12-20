@@ -11,6 +11,8 @@ import {
   skillGroups,
   yearsOf,
 } from "@/lib/profile";
+import { projects } from "@/lib/projects";
+import { hobbies, isPlaceholder } from "@/lib/hobbies";
 
 /*
   A tiny shell that greets visitors and unlocks the site. Only the
@@ -23,7 +25,9 @@ type Line = { id: number; kind: "in" | "out" | "sys"; body: ReactNode };
 const PROMPT = "guest@mathews ~ %";
 
 const SECTIONS = ["experience", "skills", "education", "contact"] as const;
-type Section = (typeof SECTIONS)[number];
+/* Separate pages that `open` can go to. */
+const PAGES: Record<string, string> = { projects: "/projects", hobbies: "/hobbies" };
+const OPEN_TARGETS = [...SECTIONS, ...Object.keys(PAGES)];
 
 const COMMANDS: { name: string; about: string }[] = [
   { name: "help", about: "List these commands" },
@@ -31,10 +35,12 @@ const COMMANDS: { name: string; about: string }[] = [
   { name: "experience", about: "Where I have worked" },
   { name: "skills", about: "Languages, platforms and tools" },
   { name: "education", about: "Degrees and certifications" },
+  { name: "projects", about: "Side projects I'm building" },
+  { name: "hobbies", about: "What I do off the clock" },
   { name: "contact", about: "Email, LinkedIn and GitHub" },
   { name: "resume", about: "Link to my resume (PDF)" },
   { name: "clear", about: "Clear the screen" },
-  { name: "open", about: "Unlock the site. Try: open experience" },
+  { name: "open", about: "Unlock the site. Try: open experience, open projects" },
 ];
 
 const NAMES = COMMANDS.map((c) => c.name);
@@ -120,6 +126,53 @@ function respond(cmd: string, arg: string | undefined): ReactNode | "clear" | { 
           ))}
         </div>
       );
+    case "projects":
+      return (
+        <div className="space-y-3">
+          {projects.map((p) => (
+            <div key={p.slug}>
+              <div>
+                <span className="text-[color:var(--foreground)]">{p.name}</span>{" "}
+                <span className="text-[color:var(--muted)]">· {p.status} · {p.platforms}</span>
+              </div>
+              <div className="text-[color:var(--muted)] max-w-[60ch]">{p.tagline}</div>
+              <div className="text-[color:var(--muted-2)]">
+                {p.toolGroups.find((g) => g.label === "Build")?.tools.join(", ")}
+              </div>
+              <div className="flex flex-wrap gap-x-4">
+                {p.live && <A href={p.live}>{p.live.replace(/^https?:\/\//, "")}</A>}
+                <A href={p.repo}>source</A>
+              </div>
+            </div>
+          ))}
+          <div className="text-[color:var(--muted-2)]">
+            Type <Cmd>open projects</Cmd> for screenshots and the full stack.
+          </div>
+        </div>
+      );
+    case "hobbies":
+      return (
+        <div>
+          {hobbies
+            .filter((h) => h.title !== "Side Projects")
+            .map((h) => {
+              const items = h.items.filter((i) => !isPlaceholder(i));
+              return (
+                <div key={h.title} className="grid grid-cols-[7.5rem_1fr] gap-x-4">
+                  <span className="text-[color:var(--muted)]">{h.title.toLowerCase()}</span>
+                  <span>
+                    {items.length
+                      ? items.map((i) => (i.tag ? `${i.title} (${i.tag.toLowerCase()})` : i.title)).join(", ")
+                      : <span className="text-[color:var(--muted)]">{h.description}</span>}
+                  </span>
+                </div>
+              );
+            })}
+          <div className="mt-2 text-[color:var(--muted-2)]">
+            Type <Cmd>open hobbies</Cmd> to see more.
+          </div>
+        </div>
+      );
     case "contact":
       return (
         <div className="grid grid-cols-[7.5rem_1fr] gap-x-4">
@@ -145,19 +198,18 @@ function respond(cmd: string, arg: string | undefined): ReactNode | "clear" | { 
     case "start": {
       if (!arg) return { open: undefined };
       const target = arg.toLowerCase();
-      if ((SECTIONS as readonly string[]).includes(target)) {
-        return { open: target === "contact" ? "contact" : target };
-      }
+      if (PAGES[target]) return { open: PAGES[target] };
+      if ((SECTIONS as readonly string[]).includes(target)) return { open: target };
       return (
         <div>
-          Nothing called “{arg}” to open. Try <Cmd>open</Cmd>, or one of: {SECTIONS.join(", ")}.
+          Nothing called “{arg}” to open. Try <Cmd>open</Cmd>, or one of: {OPEN_TARGETS.join(", ")}.
         </div>
       );
     }
     case "sudo":
       return <div>No admin rights here. <Cmd>open</Cmd> works without them.</div>;
     case "ls":
-      return <div>{SECTIONS.join("   ")}</div>;
+      return <div>{OPEN_TARGETS.join("   ")}</div>;
     default:
       return (
         <div>
@@ -249,7 +301,7 @@ export default function Terminal({ onUnlock }: { onUnlock: (target?: string) => 
       setBusy(true);
       push(
         { kind: "in", body: input },
-        { kind: "sys", body: target ? `Unlocking the site at ${target}…` : "Unlocking the site…" }
+        { kind: "sys", body: target ? `Unlocking the site at ${target.replace(/^\//, "")}…` : "Unlocking the site…" }
       );
       setTimeout(() => onUnlock(target), reduceMotion ? 0 : 650);
       return;
@@ -284,7 +336,7 @@ export default function Terminal({ onUnlock }: { onUnlock: (target?: string) => 
       e.preventDefault();
       if (v.startsWith("open ")) {
         const part = v.slice(5);
-        const hit = SECTIONS.filter((s) => s.startsWith(part));
+        const hit = OPEN_TARGETS.filter((s) => s.startsWith(part));
         if (hit.length === 1) setValue(`open ${hit[0]}`);
         return;
       }

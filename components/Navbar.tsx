@@ -15,7 +15,10 @@ const sectionLinks = [
 ];
 
 /* Separate pages. Add new tabs (e.g. Projects) here. */
-const pageLinks = [{ label: "Hobbies", href: "/hobbies" }];
+const pageLinks = [
+  { label: "Projects", href: "/projects" },
+  { label: "Hobbies", href: "/hobbies" },
+];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);

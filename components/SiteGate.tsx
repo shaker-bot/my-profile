@@ -16,7 +16,7 @@ export const UNLOCK_KEY = "am-unlocked";
 
 type Gate = {
   locked: boolean;
-  /** Unlock the site, optionally scrolling to a section id afterwards. */
+  /** Unlock the site, optionally scrolling to a section id or going to a page path. */
   unlock: (target?: string) => void;
   /** Bring the terminal back. */
   relock: () => void;
@@ -64,6 +64,11 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
       sessionStorage.setItem(UNLOCK_KEY, "1");
     } catch {
       /* storage unavailable: unlock for this view only */
+    }
+    // A page path ("/projects") leaves the home page entirely.
+    if (target?.startsWith("/")) {
+      window.location.assign(target);
+      return;
     }
     pendingTarget.current = target;
     setLocked(false);
