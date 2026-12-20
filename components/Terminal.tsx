@@ -31,7 +31,7 @@ const GREETING: Line[] = [
   { kind: "out", text: `Hello, I'm ${person.name}.` },
   { kind: "out", text: `${person.role} in ${person.base}.`, tone: "muted" },
   { kind: "out", text: "" },
-  { kind: "out", text: "Type help to see the commands, or open to enter the site." },
+  { kind: "out", text: "Type \"help\" to see the commands, or \"open\" to enter the site." },
 ];
 
 const HELP: Line[] = [
@@ -144,7 +144,7 @@ export default function Terminal() {
             kind: "out",
             text: `${shortYear(e.period)}${e.company}, ${e.team}`,
           })),
-          { kind: "out", text: "Type open experience to read the full entries.", tone: "muted" },
+          { kind: "out", text: "Type \"open experience\" to read the full entries.", tone: "muted" },
         ];
         break;
       case "skills":
@@ -196,7 +196,7 @@ export default function Terminal() {
         return;
       }
       default:
-        out = [{ kind: "out", text: `command not found: ${cmd}. Type help to see the commands.`, tone: "muted" }];
+        out = [{ kind: "out", text: `command not found: ${cmd}. Type \"help\" to see the commands.`, tone: "muted" }];
     }
     setLines((l) => [...l, echo, ...out]);
     setValue("");

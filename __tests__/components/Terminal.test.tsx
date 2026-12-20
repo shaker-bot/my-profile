@@ -22,7 +22,7 @@ describe("Terminal", () => {
     render(<Terminal />);
     for (let i = 0; i < 200; i++) act(() => jest.advanceTimersByTime(50));
     expect(screen.getByText(/Hello, I'm Abhishek Mathews\./)).toBeInTheDocument();
-    expect(screen.getByText(/Type help to see the commands/)).toBeInTheDocument();
+    expect(screen.getByText(/Type "help" to see the commands/)).toBeInTheDocument();
   });
 
   it("lists commands on help", () => {

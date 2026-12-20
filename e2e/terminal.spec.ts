@@ -4,7 +4,7 @@ test.describe("Terminal intro", () => {
   test("greets, lists commands and unlocks the site", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText("Hello, I'm Abhishek Mathews.")).toBeVisible();
-    await expect(page.getByText(/Type help to see the commands/)).toBeVisible();
+    await expect(page.getByText(/Type "help" to see the commands/)).toBeVisible();
 
     const input = page.getByLabel("Type a command");
     await input.fill("help");
