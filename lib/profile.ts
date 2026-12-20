@@ -4,7 +4,7 @@
 */
 
 export const RESUME_URL =
-  "https://4y8e8soqjtsaruy1.public.blob.vercel-storage.com/AbhishekM_Resume_03132026.pdf";
+  "https://4y8e8soqjtsaruy1.public.blob.vercel-storage.com/AbhishekM_Resume.pdf";
 
 export const contacts = {
   email: "abhishekd.mathews@gmail.com",
