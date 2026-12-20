@@ -337,7 +337,7 @@ export default function Terminal({ variant }: { variant: "gate" | "inline" }) {
     }
   };
 
-  const quick = gate ? ["help", "whoami", "unlock"] : ["help", "experience", "contact"];
+  const quick = ["help", "experience", "contact"];
 
   return (
     <div className={gate ? "w-full" : "w-full"}>
@@ -434,6 +434,7 @@ export default function Terminal({ variant }: { variant: "gate" | "inline" }) {
         </div>
       </motion.div>
 
+      {!gate && (
       <div
         className={`mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.95rem] ${
           gate ? "justify-center" : ""
@@ -455,6 +456,7 @@ export default function Terminal({ variant }: { variant: "gate" | "inline" }) {
           </button>
         ))}
       </div>
+      )}
     </div>
   );
 }

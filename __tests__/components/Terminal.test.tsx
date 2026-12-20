@@ -72,10 +72,10 @@ describe("Terminal gate", () => {
     expect(screen.getByRole("heading", { name: "Abhishek Mathews", level: 1 })).toBeInTheDocument();
   });
 
-  it("unlocks from the quiet button too", () => {
+  it("offers no shortcut around the instructions", () => {
     renderAndFinishTyping();
-    fireEvent.click(screen.getByRole("button", { name: /Open the site/ }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Open the site/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "help" })).not.toBeInTheDocument();
   });
 
   it("skips the gate when already unlocked this session", () => {

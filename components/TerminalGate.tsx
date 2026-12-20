@@ -6,12 +6,12 @@ import { useSiteLock } from "./SiteLock";
 import Terminal from "./Terminal";
 
 /*
-  The first screen: a terminal on warm sand. Typing `unlock` (or
-  pressing the quiet button under it) fades the sand away while the
+  The first screen: a terminal on warm sand. The only way in is to
+  follow its instructions: typing `unlock` fades the sand away while the
   terminal window itself docks into the hero below.
 */
 export default function TerminalGate() {
-  const { unlocked, unlock } = useSiteLock();
+  const { unlocked } = useSiteLock();
 
   return (
     <AnimatePresence>
@@ -39,14 +39,6 @@ export default function TerminalGate() {
             <div className="w-full max-w-[44rem]">
               <Terminal variant="gate" />
             </div>
-            <motion.button
-              type="button"
-              onClick={unlock}
-              exit={{ opacity: 0 }}
-              className="mt-8 text-[0.95rem] text-[color:var(--muted)] hover:text-[color:var(--foreground)] link min-h-[44px]"
-            >
-              Rather not type? Open the site <span className="nudge-down nudge" aria-hidden="true">↓</span>
-            </motion.button>
           </div>
         </motion.div>
       )}

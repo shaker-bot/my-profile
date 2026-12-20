@@ -31,13 +31,10 @@ test.describe("Terminal intro", () => {
     await expect(page.getByRole("dialog")).toBeHidden();
   });
 
-  test("the quiet button opens the site without typing", async ({ page }) => {
-    await page.getByRole("button", { name: /Open the site/ }).click();
-    await expect(page.getByRole("dialog")).toBeHidden();
-  });
-
   test("the hero terminal keeps working after unlock", async ({ page }) => {
-    await page.getByRole("button", { name: /Open the site/ }).click();
+    await expect(page.getByText(/to see what you can do here/)).toBeVisible();
+    await page.keyboard.type("unlock");
+    await page.keyboard.press("Enter");
     await page.locator("#top .term").click();
     await page.keyboard.type("education");
     await page.keyboard.press("Enter");
