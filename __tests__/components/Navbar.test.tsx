@@ -1,137 +1,32 @@
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { mockSetTheme } from "../mocks";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { usePathname } from "next/navigation";
 import Navbar from "@/components/Navbar";
 
-const mockSetTheme = jest.fn();
-
-jest.mock("next-themes", () => ({
-  useTheme: () => ({ theme: "light", setTheme: mockSetTheme }),
-}));
-
-jest.mock("next/navigation", () => ({
-  usePathname: jest.fn(() => "/"),
-}));
-
-jest.mock("next/link", () => ({
-  __esModule: true,
-  default: ({ children, href, ...props }: any) => (
-    <a href={href} {...props}>{children}</a>
-  ),
-}));
-
-jest.mock("framer-motion", () => {
-  const React = require("react");
-  return {
-    motion: {
-      nav: React.forwardRef(({ children, ...props }: any, ref: any) => {
-        const { initial, animate, transition, ...rest } = props;
-        return <nav {...rest} ref={ref}>{children}</nav>;
-      }),
-      button: React.forwardRef(({ children, ...props }: any, ref: any) => {
-        const { initial, animate, exit, transition, ...rest } = props;
-        return <button {...rest} ref={ref}>{children}</button>;
-      }),
-      span: React.forwardRef(({ children, ...props }: any, ref: any) => {
-        const { initial, animate, exit, transition, layoutId, ...rest } = props;
-        return <span {...rest} ref={ref}>{children}</span>;
-      }),
-    },
-    AnimatePresence: ({ children }: any) => <>{children}</>,
-  };
-});
-
-// Mock IntersectionObserver (not available in jsdom)
-const mockObserve = jest.fn();
-const mockDisconnect = jest.fn();
-(global as any).IntersectionObserver = jest.fn().mockImplementation(() => ({
-  observe: mockObserve,
-  unobserve: jest.fn(),
-  disconnect: mockDisconnect,
-}));
-
-const { usePathname } = require("next/navigation");
-
-describe("Navbar – home page (/)", () => {
-  beforeEach(() => {
-    mockSetTheme.mockClear();
-    usePathname.mockReturnValue("/");
-  });
-
-  it("renders the AM monogram", () => {
+describe("Navbar", () => {
+  it("puts the name in the middle as the home link", () => {
     render(<Navbar />);
-    expect(screen.getByText("AM")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Abhishek Mathews" })).toHaveAttribute("rel", "home");
   });
-
-  it("renders section navigation buttons on the home page", () => {
+  it("uses in-page anchors on the home page", () => {
     render(<Navbar />);
-    expect(screen.getByText("Experience")).toBeInTheDocument();
-    expect(screen.getByText("Skills")).toBeInTheDocument();
-    expect(screen.getByText("Education")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Experience" })[0]).toHaveAttribute("href", "#experience");
+    expect(screen.getAllByRole("link", { name: "Hobbies" })[0]).toHaveAttribute("href", "/hobbies");
   });
-
-  it("renders the Hobbies link on the home page", () => {
+  it("points anchors back home from other pages", () => {
+    (usePathname as jest.Mock).mockReturnValueOnce("/hobbies");
     render(<Navbar />);
-    const hobbiesLink = screen.getByRole("link", { name: "Hobbies" });
-    expect(hobbiesLink).toBeInTheDocument();
-    expect(hobbiesLink).toHaveAttribute("href", "/hobbies");
+    expect(screen.getAllByRole("link", { name: "Skills" })[0]).toHaveAttribute("href", "/#skills");
   });
-
-  it("renders the dark mode toggle button after mount", async () => {
+  it("toggles the theme", () => {
     render(<Navbar />);
-    const toggleBtn = await screen.findByRole("button", { name: /toggle dark mode/i });
-    expect(toggleBtn).toBeInTheDocument();
-  });
-
-  it("calls setTheme with 'dark' when toggle is clicked in light mode", async () => {
-    render(<Navbar />);
-    const toggleBtn = await screen.findByRole("button", { name: /toggle dark mode/i });
-    fireEvent.click(toggleBtn);
+    fireEvent.click(screen.getByRole("button", { name: /toggle dark mode/i }));
     expect(mockSetTheme).toHaveBeenCalledWith("dark");
   });
-
-  it("scrolls to top when AM button is clicked", () => {
+  it("opens the mobile menu", () => {
     render(<Navbar />);
-    const amBtn = screen.getByText("AM");
-    fireEvent.click(amBtn);
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
-  });
-
-  it("scrolls to the experience section when Experience button is clicked", () => {
-    document.body.innerHTML = '<section id="experience"></section>';
-    render(<Navbar />);
-    fireEvent.click(screen.getByText("Experience"));
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
-  });
-
-  it("adds a shadow class after scrolling past 20px", () => {
-    render(<Navbar />);
-    const nav = screen.getByRole("navigation");
-    expect(nav.className).not.toContain("shadow-md");
-
-    act(() => {
-      Object.defineProperty(window, "scrollY", { value: 30, writable: true });
-      fireEvent.scroll(window);
-    });
-
-    expect(nav.className).toContain("shadow-md");
-  });
-});
-
-describe("Navbar – hobbies page (/hobbies)", () => {
-  beforeEach(() => {
-    mockSetTheme.mockClear();
-    usePathname.mockReturnValue("/hobbies");
-  });
-
-  it("renders section links as anchors pointing to home page sections", () => {
-    render(<Navbar />);
-    const expLink = screen.getByRole("link", { name: "Experience" });
-    expect(expLink).toHaveAttribute("href", "/#experience");
-  });
-
-  it("renders the Hobbies link as active (highlighted) on the hobbies page", () => {
-    render(<Navbar />);
-    const hobbiesLink = screen.getByRole("link", { name: "Hobbies" });
-    expect(hobbiesLink).toHaveAttribute("href", "/hobbies");
-    expect(hobbiesLink).toHaveAttribute("aria-current", "page");
+    const btn = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(btn);
+    expect(btn).toHaveAttribute("aria-expanded", "true");
   });
 });

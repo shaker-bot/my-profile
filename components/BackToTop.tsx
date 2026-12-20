@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp } from "lucide-react";
-import { Corners } from "./hud";
 
 /*
   Floating "return to top" control. Stays out of the way until the
@@ -36,7 +35,7 @@ export default function BackToTop() {
           onClick={scrollToTop}
           aria-label="Scroll back to top"
           title="Back to top"
-          className="armable group fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-40 flex h-11 w-11 items-center justify-center backdrop-blur-md text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
+          className="group fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-40 flex h-12 w-12 items-center justify-center rounded-full backdrop-blur-md text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
           style={{
             /* hud-panel look, minus its position: relative (which would
                override the fixed utility in the cascade) */
@@ -44,7 +43,6 @@ export default function BackToTop() {
             border: "1px solid var(--rule)",
           }}
         >
-          <Corners />
           <ArrowUp
             className="w-4 h-4 transition-transform group-hover:-translate-y-0.5"
             aria-hidden="true"

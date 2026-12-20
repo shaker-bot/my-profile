@@ -3,18 +3,18 @@
 import { motion, MotionConfig } from "framer-motion";
 
 /*
-  Page transition: a short "signal tune-in" — content settles into
-  focus as it rises. MotionConfig makes every framer-motion animation
-  site-wide respect the user's reduced-motion preference.
+  Page transition: a short fade between pages. Opacity only, so no
+  transform or filter turns this wrapper into a containing block for
+  the fixed terminal intro. MotionConfig makes every framer-motion
+  animation respect the reduced-motion preference.
 */
 export default function Template({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <motion.div
-        initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        exit={{ opacity: 0, y: -14, filter: "blur(6px)" }}
-        transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
       >
         {children}
       </motion.div>

@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  darkMode: 'class',
+  darkMode: "class",
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,22 +10,17 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
+        sans: ["Public Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Jost", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["IBM Plex Mono", "ui-monospace", "monospace"],
       },
       colors: {
-        background:    "var(--background)",
-        foreground:    "var(--foreground)",
-        surface:       "var(--surface)",
-        "surface-alt": "var(--surface-alt)",
-        border:        "var(--border)",
-        rule:          "var(--rule)",
-        muted:         "var(--muted)",
-        primary:       "var(--primary)",
-        accent:        "var(--accent)",
-        "accent-ink":  "var(--accent-ink)",
-        online:        "var(--online)",
-        signal:        "var(--signal)",
+        background: "var(--background)",
+        foreground: "var(--foreground)",
+        surface: "var(--surface)",
+        rule: "var(--rule)",
+        muted: "var(--muted)",
+        accent: "var(--accent)",
       },
     },
   },

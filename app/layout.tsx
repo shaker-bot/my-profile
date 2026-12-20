@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ThemeProvider from "@/components/ThemeProvider";
-import SystemBackdrop from "@/components/SystemBackdrop";
 import BackToTop from "@/components/BackToTop";
 
 export const metadata: Metadata = {
@@ -21,8 +20,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b1014" },
-    { media: "(prefers-color-scheme: light)", color: "#e9ecee" },
+    { media: "(prefers-color-scheme: dark)", color: "#141615" },
+    { media: "(prefers-color-scheme: light)", color: "#f2f1ed" },
   ],
 };
 
@@ -34,31 +33,21 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link
-          rel="preload"
-          href="/fonts/archivo-100-900-latin.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
+        <link rel="preload" href="/fonts/jost-100-900-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/public-sans-100-900-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {/* Skip the terminal intro for visitors who already unlocked the site in this tab. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("am-site-unlocked")){var d=document.documentElement;d.setAttribute("data-unlocked","");d.setAttribute("data-skip-intro","")}}catch(e){}`,
+          }}
         />
-        <link
-          rel="preload"
-          href="/fonts/ibm-plex-mono-400-latin.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/ibm-plex-mono-500-latin.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
+        <noscript>
+          <style>{`[data-terminal]{display:none!important}.site-shell{opacity:1!important;transform:none!important}body{overflow:auto!important}`}</style>
+        </noscript>
       </head>
       <body className="antialiased">
         <ThemeProvider>
-          <SystemBackdrop />
           {children}
           <BackToTop />
         </ThemeProvider>

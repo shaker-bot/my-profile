@@ -1,21 +1,17 @@
 # Abhishek Mathews - Resume Website
 
-A resume website built with Next.js, TypeScript, and Framer Motion, designed as
-a mission-control console ("Control Plane") for a career in cloud infrastructure
-and identity systems: Archivo compressed to its condensed width for display type,
-IBM Plex Mono carrying all instrumentation, amber phosphor on deep console ink
-(dark, default) and a drafting-paper light theme.
+A resume website built with Next.js and TypeScript, set as an editorial page:
+Jost for display type, Public Sans for reading, and a palette taken from the
+portrait (granite paper, ink, one pine green), with a dark theme.
 
 ## Features
 
-- **Console Backdrop**: Fixed blueprint grid, range rings, radar sweep, and film grain — pure CSS, no requests
-- **System Graphics**: A self-drawing system topology (SYS.MAP) with a live auth path, HUD corner brackets, a portrait viewfinder with scan sweep, and rotating certification stamps
-- **Scroll Telemetry**: The navbar registration bar doubles as a scroll progress gauge, and the experience log's timeline rail fills as you read
-- **Purposeful Motion**: A power-on hero entrance, quiet scroll reveals, a specialties ticker, and hover micro-interactions — all frozen under `prefers-reduced-motion`
-- **Responsive Design**: Works seamlessly on desktop, tablet, and mobile devices
-- **Dark Mode Support**: Dark-first console theme with a daylight-ops light theme, driven by CSS variables with a manual toggle
-- **Accessible**: Skip link, semantic landmarks, decorative chrome kept `aria-hidden`, and visible focus states
-- **Static Export**: Can be exported as static HTML for easy deployment
+- **Terminal intro**: The page opens on a prompt that says hello and suggests `help`. Commands (`about`, `experience`, `skills`, `education`, `contact`, `resume`, `theme`, `clear`, `open [section]`) read from the same content as the page; `open` unlocks the site. Unlocking is remembered for the tab session, and a Skip intro button is always there.
+- **Editorial layout**: A headline that states the offer, the portrait, two lead stories, one large outcome figure, an experience index, skills as a definition list, and a page-wide "Say hello." close
+- **Single content source**: `lib/content.ts` holds the résumé facts for both the sections and the terminal
+- **Quiet motion**: Scroll reveals and the terminal hand-off, all off under `prefers-reduced-motion`
+- **Accessible**: Skip link, semantic landmarks, the locked site kept `inert`, focus moved to the right heading on unlock
+- **Static Export**: Exported as static HTML; fonts are self-hosted (OFL)
 
 ## Getting Started
 
