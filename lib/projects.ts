@@ -42,6 +42,7 @@ export const projects: Project[] = [
       height: 1000,
     },
     repo: "https://github.com/shaker-bot/dawa",
+    live: "https://dawa-eta.vercel.app",
     toolGroups: [
       { label: "Build", tools: ["Expo", "React Native", "Expo Router", "TypeScript", "Zustand", "Reanimated"] },
       { label: "Data", tools: ["Postgres", "RxNorm", "openFDA", "DailyMed", "xAI Grok API"] },

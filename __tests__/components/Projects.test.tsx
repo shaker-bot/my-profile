@@ -57,14 +57,14 @@ describe("Projects", () => {
     expect(source).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  it("links the live Mashle site and has no live link for Dawa", () => {
+  it.each([
+    ["Dawa", "https://dawa-eta.vercel.app"],
+    ["Mashle", "https://mashle-nu.vercel.app"],
+  ])("links the live %s site in a new tab", (name, url) => {
     render(<Projects />);
-    const mashle = screen.getByRole("article", { name: "Mashle" });
-    expect(within(mashle).getByRole("link", { name: /open mashle/i })).toHaveAttribute(
-      "href",
-      "https://mashle-nu.vercel.app"
-    );
-    const dawa = screen.getByRole("article", { name: "Dawa" });
-    expect(within(dawa).queryByRole("link", { name: /open dawa/i })).not.toBeInTheDocument();
+    const article = screen.getByRole("article", { name });
+    const open = within(article).getByRole("link", { name: new RegExp(`open ${name}`, "i") });
+    expect(open).toHaveAttribute("href", url);
+    expect(open).toHaveAttribute("target", "_blank");
   });
 });
