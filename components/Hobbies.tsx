@@ -154,7 +154,7 @@ export default function Hobbies() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.05, ease: [0.2, 0.7, 0.2, 1] }}
-          className="grid grid-cols-12 gap-x-8 gap-y-5 mb-12 sm:mb-16 items-end"
+          className="grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-5 mb-12 sm:mb-16 items-end"
         >
           <div className="col-span-12 md:col-span-8">
             <h1
@@ -268,7 +268,7 @@ export default function Hobbies() {
 
                 {/* Detail head */}
                 <div
-                  className="grid grid-cols-12 gap-x-8 gap-y-4 pb-8 mb-2 items-end"
+                  className="grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-4 pb-8 mb-2 items-end"
                   style={{ borderBottom: "1px solid var(--rule)" }}
                 >
                   <div className="col-span-12 md:col-span-8">

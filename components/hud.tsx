@@ -1,31 +1,24 @@
 /*
-  Shared HUD chrome — small decorative primitives used across the
-  console. Everything here is presentational and aria-hidden.
+  Small presentational primitives. The dark premium design drops the
+  old HUD chrome, so Corners and RegMark render nothing; they stay
+  exported so pages that still import them keep working.
 */
 
-/** Four corner brackets for a panel. Parent must be `relative`. */
 export function Corners() {
-  return (
-    <span aria-hidden="true">
-      <span className="hud-corner hud-corner--tl" />
-      <span className="hud-corner hud-corner--tr" />
-      <span className="hud-corner hud-corner--bl" />
-      <span className="hud-corner hud-corner--br" />
-    </span>
-  );
+  return null;
 }
 
-/** Registration crosshair (+). */
-export function RegMark({ className = "" }: { className?: string }) {
-  return <span aria-hidden="true" className={`reg-mark ${className}`} />;
+export function RegMark(_props: { className?: string }) {
+  return null;
 }
 
-/** Pulsing "system online" dot. */
+/** A quiet sage dot, used to mark something as current. */
 export function StatusDot({ live = true }: { live?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`status-dot ${live ? "status-dot--live" : ""}`}
+      className="inline-block h-1.5 w-1.5 rounded-full"
+      style={{ background: live ? "var(--online)" : "var(--muted-2)" }}
     />
   );
 }

@@ -1,118 +1,54 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import Experience from "@/components/Experience";
 
-jest.mock("framer-motion", () => {
-  const React = require("react");
-  const makeMotion = (tag: string) =>
-    React.forwardRef(({ children, ...props }: any, ref: any) => {
-      const { initial, animate, exit, transition, viewport, whileHover, whileTap, whileInView, ...rest } = props;
-      return React.createElement(tag, { ...rest, ref }, children);
-    });
-  return {
-    motion: {
-      div: makeMotion("div"),
-      section: makeMotion("section"),
-    },
-    AnimatePresence: ({ children }: any) => <>{children}</>,
-  };
-});
+jest.mock("framer-motion", () => require("@/test-utils/motionMock"));
 
 describe("Experience", () => {
-  it("renders the Work Experience heading", () => {
+  it("renders the Work experience heading", () => {
     render(<Experience />);
-    expect(screen.getByText("Work Experience")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Work experience", level: 2 })).toBeInTheDocument();
   });
 
-  it("renders all five companies", () => {
+  it("lists all five roles as tabs", () => {
     render(<Experience />);
-    const capitalOneEntries = screen.getAllByText("Capital One");
-    expect(capitalOneEntries).toHaveLength(2);
-    expect(screen.getByText("Alarm.com")).toBeInTheDocument();
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs).toHaveLength(5);
+    expect(within(tabs[0]).getByText("Alarm.com")).toBeInTheDocument();
+    expect(screen.getAllByText("Capital One").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("Extend")).toBeInTheDocument();
     expect(screen.getByText("Cloudreach")).toBeInTheDocument();
   });
 
-  it("renders the current Alarm.com role", () => {
+  it("selects the current Alarm.com role by default", () => {
     render(<Experience />);
-    expect(screen.getByText("04/2026 - Present")).toBeInTheDocument();
+    expect(screen.getAllByRole("tab")[0]).toHaveAttribute("aria-selected", "true");
+    expect(screen.getAllByText(/Auth0 headless authentication flow/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Platform IAM/)).toBeInTheDocument();
-    expect(screen.getByText(/Auth0 headless authentication flow/i)).toBeInTheDocument();
-    expect(screen.getByText("Keycloak")).toBeInTheDocument();
+    expect(screen.getAllByText(/04\/2026 – Present/).length).toBeGreaterThan(0);
   });
 
-  it("renders the Capital One Platform & Developer Tools period", () => {
+  it("shows another role's achievements and stack when its tab is clicked", () => {
     render(<Experience />);
-    expect(screen.getByText("09/2022 - 04/2025")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("tab")[1]);
+    expect(screen.getAllByRole("tab")[1]).toHaveAttribute("aria-selected", "true");
+    expect(screen.getAllByText(/just-in-time AWS access/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/FastAPI/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Auth0 headless authentication flow/i)).not.toBeInTheDocument();
   });
 
-  it("renders the Capital One Cloud Cost & Compliance period", () => {
+  it("moves between roles with the arrow keys", () => {
     render(<Experience />);
-    expect(screen.getByText("03/2019 - 07/2021")).toBeInTheDocument();
+    const tabs = screen.getAllByRole("tab");
+    fireEvent.keyDown(tabs[0], { key: "ArrowDown" });
+    expect(screen.getAllByRole("tab")[1]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(screen.getAllByRole("tab")[1], { key: "End" });
+    expect(screen.getAllByRole("tab")[4]).toHaveAttribute("aria-selected", "true");
+    expect(screen.getAllByText(/Cloud Custodian policies/i).length).toBeGreaterThan(0);
   });
 
-  it("renders the Platform & Developer Tools badge on Capital One", () => {
+  it("shows year ranges for each role", () => {
     render(<Experience />);
-    expect(screen.getByText(/Platform & Developer Tools/)).toBeInTheDocument();
-  });
-
-  it("renders the Cloud Cost & Compliance badge on Capital One", () => {
-    render(<Experience />);
-    expect(screen.getByText(/Cloud Cost & Compliance/)).toBeInTheDocument();
-  });
-
-  it("renders the Consumer Application badge on Extend", () => {
-    render(<Experience />);
-    expect(screen.getByText(/Consumer Application/)).toBeInTheDocument();
-  });
-
-  it("renders the Consulting badge on Cloudreach", () => {
-    render(<Experience />);
-    expect(screen.getByText(/Consulting/)).toBeInTheDocument();
-  });
-
-  it("renders key Capital One Platform achievements", () => {
-    render(<Experience />);
-    expect(screen.getByText(/just-in-time AWS access/i)).toBeInTheDocument();
-    expect(screen.getByText(/deployment time by 40%/i)).toBeInTheDocument();
-  });
-
-  it("renders key Capital One Cloud Cost achievements", () => {
-    render(<Experience />);
-    expect(screen.getByText(/EC2\/ECS off-hours solution/i)).toBeInTheDocument();
-    const custodianMatches = screen.getAllByText(/Cloud Custodian policies/i);
-    expect(custodianMatches.length).toBeGreaterThanOrEqual(1);
-  });
-
-  it("renders Extend achievements", () => {
-    render(<Experience />);
-    expect(screen.getByText(/Customer-Facing Portal/i)).toBeInTheDocument();
-  });
-
-  it("renders Cloudreach achievements", () => {
-    render(<Experience />);
-    expect(screen.getByText(/Cloud Infrastructure standups/i)).toBeInTheDocument();
-  });
-
-  it("renders Technologies Used for entries that have them", () => {
-    render(<Experience />);
-    const techLabels = screen.getAllByText("Technologies Used:");
-    expect(techLabels.length).toBeGreaterThan(0);
-  });
-
-  it("renders technologies as individual pill badges", () => {
-    render(<Experience />);
-    expect(screen.getAllByText("Python").length).toBeGreaterThan(0);
-    expect(screen.getByText("FastAPI")).toBeInTheDocument();
-    expect(screen.getAllByText("AWS Lambda").length).toBeGreaterThan(0);
-  });
-
-  it("renders tenure duration for each role", () => {
-    render(<Experience />);
-    // Capital One 09/2022–04/2025 = 2 yrs 7 mo
-    expect(screen.getByText(/2 yrs 7 mo/)).toBeInTheDocument();
-    // Extend 07/2021–07/2022 = 1 yr
-    expect(screen.getByText(/·\s*1 yr$/)).toBeInTheDocument();
-    // Cloudreach 06/2018–03/2019 = 9 mo
-    expect(screen.getByText(/9 mo/)).toBeInTheDocument();
+    expect(screen.getByText("2026 – Now")).toBeInTheDocument();
+    expect(screen.getByText("2018 – 2019")).toBeInTheDocument();
   });
 });

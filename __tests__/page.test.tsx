@@ -17,31 +17,7 @@ jest.mock("next-themes", () => ({
   useTheme: () => ({ theme: "light", setTheme: jest.fn() }),
 }));
 
-// Mock framer-motion
-jest.mock("framer-motion", () => {
-  const React = require("react");
-  const makeMotion = (tag: string) =>
-    React.forwardRef(({ children, ...props }: any, ref: any) => {
-      const {
-        initial, animate, exit, transition, whileInView,
-        whileHover, whileTap, viewport, variants, custom,
-        layoutId, ...rest
-      } = props;
-      return React.createElement(tag, { ...rest, ref }, children);
-    });
-  return {
-    motion: {
-      div: makeMotion("div"),
-      a: makeMotion("a"),
-      button: makeMotion("button"),
-      nav: makeMotion("nav"),
-      span: makeMotion("span"),
-      section: makeMotion("section"),
-    },
-    AnimatePresence: ({ children }: React.PropsWithChildren) => <>{children}</>,
-    useReducedMotion: () => false,
-  };
-});
+jest.mock("framer-motion", () => require("@/test-utils/motionMock"));
 
 // Mock IntersectionObserver (not available in jsdom, used by Navbar)
 (global as any).IntersectionObserver = jest.fn().mockImplementation(() => ({
@@ -61,44 +37,39 @@ jest.mock("next/image", () => ({
 
 describe("Home Page", () => {
   beforeEach(() => {
+    sessionStorage.clear();
+    document.documentElement.dataset.unlocked = "1";
     render(<Home />);
   });
 
+  afterEach(() => {
+    delete document.documentElement.dataset.unlocked;
+  });
+
   it("renders the main element", () => {
-    const main = document.querySelector("main");
-    expect(main).toBeInTheDocument();
+    expect(document.querySelector("main")).toBeInTheDocument();
   });
 
-  it("renders the Hero section", () => {
-    expect(screen.getByText("Abhishek Mathews")).toBeInTheDocument();
+  it("renders every section in order", () => {
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings).toEqual([
+      "What the work changed",
+      "Work experience",
+      "Skills & expertise",
+      "Education",
+      "Off the clock",
+      "Let's connect",
+    ]);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("AbhishekMathews");
   });
+});
 
-  it("renders the Experience section", () => {
-    expect(screen.getByText("Work Experience")).toBeInTheDocument();
-  });
-
-  it("renders the Education section", () => {
-    // "Education" appears in the section heading and the navbar link
-    expect(screen.getAllByText("Education").length).toBeGreaterThan(0);
-  });
-
-  it("renders the Skills section", () => {
-    expect(screen.getByText("Skills & Expertise")).toBeInTheDocument();
-  });
-
-  it("renders the Footer", () => {
-    expect(screen.getByText("Let's Connect")).toBeInTheDocument();
-  });
-
-  it("renders all sections in order", () => {
-    const main = document.querySelector("main");
-    expect(main).toBeInTheDocument();
-
-    // Verify key content from each section exists
-    expect(screen.getByText("Abhishek Mathews")).toBeInTheDocument();
-    expect(screen.getByText("Work Experience")).toBeInTheDocument();
-    expect(screen.getAllByText("Education").length).toBeGreaterThan(0);
-    expect(screen.getByText("Skills & Expertise")).toBeInTheDocument();
-    expect(screen.getByText("Let's Connect")).toBeInTheDocument();
+describe("Home Page before unlocking", () => {
+  it("shows the terminal first", () => {
+    sessionStorage.clear();
+    delete document.documentElement.dataset.unlocked;
+    render(<Home />);
+    expect(screen.getByText("Hello, I'm Abhishek Mathews.")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
   });
 });

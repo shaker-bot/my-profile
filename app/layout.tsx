@@ -21,8 +21,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b1014" },
-    { media: "(prefers-color-scheme: light)", color: "#e9ecee" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0b0e" },
+    { media: "(prefers-color-scheme: light)", color: "#0a0b0e" },
   ],
 };
 
@@ -34,9 +34,16 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Skip the terminal gate before first paint if it was already unlocked this session. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('am-unlocked')==='1')document.documentElement.dataset.unlocked='1'}catch(e){}",
+          }}
+        />
         <link
           rel="preload"
-          href="/fonts/archivo-100-900-latin.woff2"
+          href="/fonts/familjen-grotesk-400-700.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

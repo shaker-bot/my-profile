@@ -1,7 +1,7 @@
 /*
-  Fixed console backdrop: blueprint grid, concentric range rings,
-  a slow radar sweep out of the top-right corner, a faint horizon
-  glow, and film grain. Pure CSS — no scripts, no requests.
+  Fixed page light: one cool light from the upper left, one warm light
+  from the upper right, and a little grain so the dark never bands.
+  Pure CSS, decorative only.
 */
 export default function SystemBackdrop() {
   return (
@@ -9,11 +9,8 @@ export default function SystemBackdrop() {
       aria-hidden="true"
       className="fixed inset-0 -z-10 overflow-hidden pointer-events-none"
     >
-      <div className="absolute inset-0 bg-grid" />
-      <div className="absolute inset-0 bg-rings" />
-      <div className="bg-radar" />
-      <div className="absolute inset-x-0 top-0 h-[60vh] bg-horizon" />
-      <div className="absolute inset-0 bg-noise" />
+      <div className="backdrop-light" />
+      <div className="backdrop-grain" />
     </div>
   );
 }
