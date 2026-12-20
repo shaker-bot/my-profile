@@ -10,22 +10,20 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['Public Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['Anybody', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
       },
       colors: {
         background:    "var(--background)",
         foreground:    "var(--foreground)",
         surface:       "var(--surface)",
-        "surface-alt": "var(--surface-alt)",
-        border:        "var(--border)",
+        "surface-2":   "var(--surface-2)",
         rule:          "var(--rule)",
         muted:         "var(--muted)",
-        primary:       "var(--primary)",
         accent:        "var(--accent)",
         "accent-ink":  "var(--accent-ink)",
-        online:        "var(--online)",
-        signal:        "var(--signal)",
+        moss:          "var(--moss)",
       },
     },
   },

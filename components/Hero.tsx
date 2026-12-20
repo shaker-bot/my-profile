@@ -2,264 +2,115 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { Download } from "lucide-react";
-import Image from "next/image";
-import Topology from "./Topology";
-import { Corners, RegMark, StatusDot } from "./hud";
+import { person } from "@/lib/profile";
+import { EASE } from "./Reveal";
+import { useSiteLock } from "./SiteLock";
+import Terminal from "./Terminal";
 
-const EASE = [0.2, 0.7, 0.2, 1] as const;
-
-const contactRows = [
-  {
-    label: "Email",
-    content: (
-      <a
-        href="mailto:abhishekd.mathews@gmail.com"
-        className="link-underline mono text-[0.82rem] text-[color:var(--foreground)] hover:text-[color:var(--accent)] break-all"
-      >
-        abhishekd.mathews@gmail.com
-      </a>
-    ),
-  },
-  {
-    label: "Base",
-    content: (
-      <span className="mono text-[0.82rem] text-[color:var(--foreground)]">
-        McLean, VA
-      </span>
-    ),
-  },
-  {
-    label: "Social",
-    content: (
-      <a
-        href="https://linkedin.com/in/mathewsabhishek"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="link-underline mono text-[0.82rem] text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
-      >
-        LinkedIn ↗
-      </a>
-    ),
-  },
-  {
-    label: "Code",
-    content: (
-      <a
-        href="https://github.com/shaker-bot"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="link-underline mono text-[0.82rem] text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
-      >
-        GitHub ↗
-      </a>
-    ),
-  },
-];
-
+/*
+  Opening: the name, one sentence at reading size, and the terminal the
+  visitor just used, docked beside the last line and still working.
+  Entrance ("rise"): headline 28px, each block after it 20px, 60ms apart,
+  started the moment the site unlocks.
+*/
 export default function Hero() {
-  const reduceMotion = useReducedMotion();
+  const { unlocked } = useSiteLock();
+  const reduce = useReducedMotion();
 
-  const fadeUp = (delay: number, y = 18) =>
-    reduceMotion
+  const rise = (i: number, y = 20) =>
+    reduce
       ? {}
       : {
           initial: { opacity: 0, y },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.6, delay, ease: EASE },
-        };
-
-  /* Name lines rise out of an overflow-hidden mask — a power-on wipe. */
-  const lineRise = (delay: number) =>
-    reduceMotion
-      ? {}
-      : {
-          initial: { y: "105%" },
-          animate: { y: "0%" },
-          transition: { duration: 0.7, delay, ease: EASE },
+          animate: unlocked ? { opacity: 1, y: 0 } : { opacity: 0, y },
+          transition: { duration: 0.9, delay: 0.15 + i * 0.06, ease: EASE },
         };
 
   return (
     <section
+      id="top"
       aria-labelledby="hero-heading"
-      className="relative pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 px-5 sm:px-6 md:px-10"
+      className="relative pt-32 sm:pt-36 md:pt-44 pb-20 md:pb-28"
     >
-      <div className="mx-auto max-w-6xl">
-        {/* ── Boot strip ── */}
-        <motion.div
-          {...fadeUp(0, 8)}
-          className="flex items-center justify-between gap-3 pb-3 mb-10 sm:mb-14"
-          style={{ borderBottom: "1px solid var(--rule)" }}
+      <div className="wrap">
+        <motion.h1
+          id="hero-heading"
+          {...rise(0, 28)}
+          className="type-display text-[clamp(3.25rem,10.5vw,9.5rem)] text-balance"
         >
-          <span className="flex items-center gap-2 meta">
-            <StatusDot />
-            <span style={{ color: "var(--online)" }}>System Online</span>
-          </span>
-          <span className="meta hidden min-[480px]:inline">
-            Personnel File // AM-01
-          </span>
-          <span className="meta">Est. 2018</span>
-        </motion.div>
+          {person.name}
+        </motion.h1>
 
-        {/* ── Callsign ── */}
-        <motion.div {...fadeUp(0.05, 0)}>
-          <h1
-            id="hero-heading"
-            className="type-display text-[color:var(--foreground)] text-[clamp(3.4rem,14.5vw,11rem)]"
-          >
-            <span className="block overflow-hidden">
-              <motion.span className="block" {...lineRise(0.1)}>
-                Abhishek
-              </motion.span>
-            </span>{" "}
-            <span className="block overflow-hidden">
-              <motion.span className="block" {...lineRise(0.22)}>
-                Mathews<span className="stop-block" aria-hidden="true" />
-              </motion.span>
-            </span>
-          </h1>
-        </motion.div>
-
-        {/* ── Designation readout ── */}
-        <motion.div
-          {...fadeUp(0.32)}
-          className="mt-6 sm:mt-8 flex flex-wrap items-center gap-x-3 gap-y-1"
-        >
-          <span aria-hidden="true" className="mono text-sm sm:text-base text-[color:var(--muted-2)]">
-            &gt;&nbsp;role:
-          </span>
-          <h2 className="mono text-sm sm:text-base font-medium uppercase tracking-[0.1em] text-[color:var(--accent)]">
-            Senior Software Engineer
-          </h2>
-          <span className="caret" aria-hidden="true" />
-        </motion.div>
-
-        {/* ── Body grid ── */}
-        <div className="mt-10 sm:mt-14 grid grid-cols-12 gap-x-8 gap-y-12 items-start">
-          {/* Left: lede + CTAs + channels */}
-          <div className="col-span-12 lg:col-span-7">
-            <motion.div {...fadeUp(0.4)}>
-              <p className="text-lg sm:text-xl md:text-[1.375rem] leading-relaxed text-[color:var(--foreground)] max-w-2xl text-pretty">
-                A Senior Software Engineer with 8+ years of experience leading the
-                design and delivery of high-impact systems — specializing in cloud
-                infrastructure, DevOps, and full-stack development that has to
-                actually work at scale.
-              </p>
-            </motion.div>
-
-            <motion.div
-              {...fadeUp(0.48)}
-              className="mt-10 flex flex-wrap items-center gap-3"
+        <div className="mt-10 md:mt-14 grid grid-cols-12 gap-x-8 gap-y-12 items-end">
+          <div className="col-span-12 lg:col-span-6">
+            <motion.p
+              {...rise(1)}
+              className="text-[clamp(1.35rem,2.1vw,1.9rem)] leading-[1.3] max-w-[30ch] text-pretty"
             >
+              {person.role} with {person.years} years of experience building cloud
+              infrastructure, identity systems and developer tools that have to actually
+              work at scale.
+            </motion.p>
+
+            <motion.div {...rise(2)} className="mt-10 flex flex-wrap items-center gap-3">
               <a
-                href="https://4y8e8soqjtsaruy1.public.blob.vercel-storage.com/AbhishekM_Resume_03132026.pdf"
+                href={person.resume}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Download resume PDF (opens in a new tab)"
-                className="group inline-flex items-center gap-3 px-5 py-3 min-h-[44px] mono text-xs font-medium uppercase tracking-[0.1em] transition-opacity hover:opacity-85"
-                style={{
-                  background: "var(--accent)",
-                  color: "var(--accent-ink)",
-                  boxShadow: "0 0 24px -6px var(--glow)",
-                }}
+                aria-label="Download résumé PDF (opens in a new tab)"
+                className="btn btn-solid"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
-                Download Resume
-                <span className="inline-shift" aria-hidden="true">↗</span>
+                Download résumé
               </a>
-
               <button
-                onClick={() => document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" })}
-                className="group inline-flex items-center gap-3 px-5 py-3 min-h-[44px] mono text-xs font-medium uppercase tracking-[0.1em] text-[color:var(--foreground)] transition-colors hover:text-[color:var(--accent)] hover:border-[color:var(--accent)]"
-                style={{ border: "1px solid var(--foreground)" }}
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById("experience")
+                    ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" })
+                }
+                className="btn btn-quiet"
               >
-                View My Work
-                <span className="inline-shift" aria-hidden="true">↓</span>
+                See my work <span className="nudge nudge-down" aria-hidden="true">↓</span>
               </button>
             </motion.div>
 
-            {/* Channel table */}
-            <motion.div
-              {...fadeUp(0.58)}
-              className="mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 gap-x-8"
-              style={{ borderTop: "1px solid var(--rule)" }}
+            <motion.ul
+              {...rise(3)}
+              className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[0.98rem] text-[color:var(--muted)]"
             >
-              {contactRows.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-baseline gap-4 py-3 min-w-0"
-                  style={{ borderBottom: "1px solid var(--rule)" }}
+              <li>{person.base}</li>
+              <li>
+                <a href={`mailto:${person.email}`} className="link text-[color:var(--foreground)]">
+                  {person.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={person.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link text-[color:var(--foreground)]"
                 >
-                  <span className="meta w-16 shrink-0">{row.label}</span>
-                  <span className="min-w-0">{row.content}</span>
-                </div>
-              ))}
-            </motion.div>
+                  LinkedIn
+                </a>
+              </li>
+              <li>
+                <a
+                  href={person.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link text-[color:var(--foreground)]"
+                >
+                  GitHub
+                </a>
+              </li>
+            </motion.ul>
           </div>
 
-          {/* Right: viewfinder + telemetry */}
-          <div className="col-span-12 lg:col-span-4 lg:col-start-9">
-            <motion.div
-              {...fadeUp(0.44, 24)}
-              className="max-w-sm mx-auto lg:mx-0 lg:max-w-none"
-            >
-              <div className="relative">
-                <div
-                  className="portrait-frame scan-frame relative aspect-[4/5] overflow-hidden"
-                  style={{ boxShadow: "0 0 0 1px var(--rule)" }}
-                >
-                  <Image
-                    src="/IMG-1327.jpg"
-                    alt="Abhishek Mathews"
-                    fill
-                    sizes="(max-width: 1024px) 60vw, 26vw"
-                    className="portrait-img object-cover object-right"
-                    priority
-                  />
-                </div>
-                <Corners />
-              </div>
-              <div className="mt-3 flex items-center justify-between">
-                <span className="meta">Portrait — 2024</span>
-                <span className="flex items-center gap-2">
-                  <RegMark />
-                  <span className="meta" aria-hidden="true">fig. 01</span>
-                </span>
-              </div>
-
-              {/* Telemetry readout */}
-              <div
-                className="mt-6 grid grid-cols-3 text-center"
-                style={{ borderTop: "1px solid var(--rule)", borderBottom: "1px solid var(--rule)" }}
-              >
-                <div className="py-3" style={{ borderRight: "1px solid var(--rule)" }}>
-                  <div className="led text-2xl text-[color:var(--accent)]">08+</div>
-                  <div className="meta mt-1">Years</div>
-                </div>
-                <div className="py-3" style={{ borderRight: "1px solid var(--rule)" }}>
-                  <div className="led text-2xl">05</div>
-                  <div className="meta mt-1">Roles</div>
-                </div>
-                <div className="py-3">
-                  <div className="led text-2xl">02</div>
-                  <div className="meta mt-1">Certs</div>
-                </div>
-              </div>
-
-              {/* System map */}
-              <div className="hud-panel mt-6 p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="meta">Sys.Map</span>
-                  <span className="meta" aria-hidden="true">
-                    auth path <span style={{ color: "var(--online)" }}>live</span>
-                  </span>
-                </div>
-                <Topology />
-                <div className="mt-1 flex items-center justify-between">
-                  <span className="meta" aria-hidden="true">fig. 02</span>
-                  <RegMark />
-                </div>
-              </div>
-            </motion.div>
+          <div className="col-span-12 lg:col-span-6 xl:col-span-5 xl:col-start-8">
+            {unlocked && <Terminal variant="inline" />}
           </div>
         </div>
       </div>

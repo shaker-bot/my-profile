@@ -1,21 +1,19 @@
 # Abhishek Mathews - Resume Website
 
-A resume website built with Next.js, TypeScript, and Framer Motion, designed as
-a mission-control console ("Control Plane") for a career in cloud infrastructure
-and identity systems: Archivo compressed to its condensed width for display type,
-IBM Plex Mono carrying all instrumentation, amber phosphor on deep console ink
-(dark, default) and a drafting-paper light theme.
+A resume website built with Next.js, TypeScript, and Framer Motion. This is
+design option C, "warm modern": a light page in the portrait's own light
+(granite sand, warm ink, one clay accent), set in Anybody and Public Sans,
+with IBM Plex Mono only where something is typed.
 
 ## Features
 
-- **Console Backdrop**: Fixed blueprint grid, range rings, radar sweep, and film grain — pure CSS, no requests
-- **System Graphics**: A self-drawing system topology (SYS.MAP) with a live auth path, HUD corner brackets, a portrait viewfinder with scan sweep, and rotating certification stamps
-- **Scroll Telemetry**: The navbar registration bar doubles as a scroll progress gauge, and the experience log's timeline rail fills as you read
-- **Purposeful Motion**: A power-on hero entrance, quiet scroll reveals, a specialties ticker, and hover micro-interactions — all frozen under `prefers-reduced-motion`
-- **Responsive Design**: Works seamlessly on desktop, tablet, and mobile devices
-- **Dark Mode Support**: Dark-first console theme with a daylight-ops light theme, driven by CSS variables with a manual toggle
-- **Accessible**: Skip link, semantic landmarks, decorative chrome kept `aria-hidden`, and visible focus states
-- **Static Export**: Can be exported as static HTML for easy deployment
+- **Terminal intro**: The first screen is a small shell that says hello and suggests `help`. Typing `unlock` (or pressing "Open the site") unlocks the page, and the terminal window docks into the hero, where it keeps working (`experience`, `skills`, `contact` and more scroll the page). Unlocking is remembered for the browser session.
+- **One held moment**: "What changed when the work shipped" pins for three screens while four measured outcomes take turns at poster scale.
+- **Quiet motion**: One 16px rise on a single expo-out curve, a reading rail that fills through the experience list, a scroll progress line under the navbar. Everything shows its finished state under `prefers-reduced-motion`.
+- **One source of content**: `lib/profile.ts` feeds both the page and the terminal.
+- **Light and dark**: Light by default, with a warm dark theme behind the toggle (or `theme` in the terminal).
+- **Accessible**: Skip link, semantic landmarks, the page is `inert` behind the terminal, a no-typing way in, and visible focus states.
+- **Static Export**: Exported as static HTML.
 
 ## Getting Started
 

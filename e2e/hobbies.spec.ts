@@ -10,11 +10,11 @@ test.describe("Hobbies page", () => {
   });
 
   test("navbar renders on hobbies page", async ({ page }) => {
-    await expect(page.getByRole("button", { name: "AM", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Abhishek Mathews" }).first()).toBeVisible();
   });
 
   test("navbar Hobbies link is highlighted as active", async ({ page }) => {
-    const hobbiesLink = page.getByRole("link", { name: "Hobbies" });
+    const hobbiesLink = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Hobbies" });
     await expect(hobbiesLink).toBeVisible();
     await expect(hobbiesLink).toHaveAttribute("aria-current", "page");
   });
@@ -26,6 +26,6 @@ test.describe("Hobbies page", () => {
   });
 
   test("footer renders on hobbies page", async ({ page }) => {
-    await expect(page.getByText("Let's Connect")).toBeVisible();
+    await expect(page.getByText("Let's build something that holds up.")).toBeVisible();
   });
 });

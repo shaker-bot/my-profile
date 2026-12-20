@@ -1,22 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import Hobbies from "@/components/Hobbies";
 
-jest.mock("framer-motion", () => {
-  const React = require("react");
-  const makeMotion = (tag: string) =>
-    React.forwardRef(({ children, ...props }: any, ref: any) => {
-      const { initial, animate, exit, transition, variants, custom, viewport, whileHover, whileTap, ...rest } = props;
-      return React.createElement(tag, { ...rest, ref }, children);
-    });
-  return {
-    motion: {
-      div: makeMotion("div"),
-      button: makeMotion("button"),
-      section: makeMotion("section"),
-    },
-    AnimatePresence: ({ children }: any) => <>{children}</>,
-  };
-});
 
 describe("Hobbies – grid view", () => {
   it("renders the section heading", () => {
@@ -47,10 +31,9 @@ describe("Hobbies – grid view", () => {
     expect(screen.queryByText("Travel")).not.toBeInTheDocument();
   });
 
-  it("renders a tap prompt on each card", () => {
+  it("renders each hobby as a button that opens its detail", () => {
     render(<Hobbies />);
-    const prompts = screen.getAllByText(/Read More/i);
-    expect(prompts).toHaveLength(5);
+    expect(screen.getAllByRole("button", { name: /Read more about/i })).toHaveLength(5);
   });
 });
 
@@ -60,7 +43,7 @@ describe("Hobbies – detail view", () => {
     fireEvent.click(screen.getByRole("button", { name: /Video Games/i }));
     // breadcrumb and back button should appear
     expect(screen.getByRole("button", { name: /Back to all hobbies/i })).toBeInTheDocument();
-    expect(screen.getByText("All Hobbies")).toBeInTheDocument();
+    expect(screen.getByText("All hobbies")).toBeInTheDocument();
     // hobby name appears as breadcrumb segment and as detail heading
     expect(screen.getAllByText("Video Games").length).toBeGreaterThanOrEqual(1);
   });
@@ -95,11 +78,11 @@ describe("Hobbies – detail view", () => {
     expect(screen.queryByText("All Hobbies")).not.toBeInTheDocument();
   });
 
-  it("shows numbered rows in the detail item list", () => {
+  it("shows a row for every item, with its status", () => {
     render(<Hobbies />);
     fireEvent.click(screen.getByRole("button", { name: /Side Projects/i }));
-    expect(screen.getByText("01")).toBeInTheDocument();
-    expect(screen.getByText("02")).toBeInTheDocument();
-    expect(screen.getByText("03")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByText("Active")).toBeInTheDocument();
+    expect(screen.getByText("Shipped")).toBeInTheDocument();
   });
 });

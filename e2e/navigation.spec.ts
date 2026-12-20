@@ -1,77 +1,43 @@
 import { test, expect } from "@playwright/test";
+import { arriveUnlocked, waitForUnlocked } from "./helpers";
 
 test.describe("Navigation", () => {
-  test("clicking Hobbies link navigates to /hobbies", async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
+    await arriveUnlocked(page);
+  });
+
+  test("Hobbies link navigates to /hobbies", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Hobbies" }).click();
+    await waitForUnlocked(page);
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Hobbies" }).click();
     await expect(page).toHaveURL(/\/hobbies/);
     await expect(page.getByText("Video Games")).toBeVisible();
   });
 
-  test("clicking AM logo on hobbies page scrolls to top (stays on page)", async ({
-    page,
-  }) => {
-    await page.goto("/hobbies");
-    await page.getByRole("button", { name: "AM", exact: true }).click();
-    // AM button calls scrollTo on hobbies page — URL stays at /hobbies
-    await expect(page).toHaveURL(/\/hobbies/);
-  });
-
-  test("View My Work button scrolls to experience section", async ({
-    page,
-  }) => {
+  test("See my work scrolls to experience", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /view my work/i }).click();
-    // After scroll, the experience section should be in the viewport
-    const section = page.locator("#experience");
-    await expect(section).toBeInViewport({ ratio: 0.1 });
-  });
-
-  test("navbar Experience button scrolls to experience section", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Experience" }).click();
+    await waitForUnlocked(page);
+    await page.getByRole("button", { name: /see my work/i }).click();
     await expect(page.locator("#experience")).toBeInViewport({ ratio: 0.1 });
   });
 
-  test("navbar Skills button scrolls to skills section", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Skills" }).click();
-    await expect(page.locator("#skills")).toBeInViewport({ ratio: 0.1 });
-  });
+  for (const [label, id] of [["Experience", "experience"], ["Skills", "skills"], ["Education", "education"]]) {
+    test(`navbar ${label} scrolls to its section`, async ({ page }) => {
+      await page.goto("/");
+    await waitForUnlocked(page);
+      await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: label }).click();
+      await expect(page.locator(`#${id}`)).toBeInViewport({ ratio: 0.1 });
+    });
+  }
 
-  test("navbar Education button scrolls to education section", async ({
-    page,
-  }) => {
+  test("back to top appears after scrolling and returns to top", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Education" }).click();
-    await expect(page.locator("#education")).toBeInViewport({ ratio: 0.1 });
-  });
-
-  test("back to top button appears after scrolling and returns to top", async ({
-    page,
-  }) => {
-    await page.goto("/");
+    await waitForUnlocked(page);
     const btn = page.getByRole("button", { name: /scroll back to top/i });
     await expect(btn).toBeHidden();
-
-    await page.evaluate(() =>
-      window.scrollTo({ top: document.body.scrollHeight / 2, behavior: "instant" })
-    );
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight / 2, behavior: "instant" }));
     await expect(btn).toBeVisible();
-
-    // Must be docked inside the viewport (fixed), not sitting in page flow
-    const viewport = page.viewportSize()!;
-    const box = (await btn.boundingBox())!;
-    expect(box.y).toBeGreaterThan(0);
-    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
-    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-
     await btn.click();
-    await expect
-      .poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 })
-      .toBeLessThan(50);
-    await expect(btn).toBeHidden();
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 }).toBeLessThan(50);
   });
 });

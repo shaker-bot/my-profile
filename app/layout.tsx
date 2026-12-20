@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ThemeProvider from "@/components/ThemeProvider";
-import SystemBackdrop from "@/components/SystemBackdrop";
 import BackToTop from "@/components/BackToTop";
 
 export const metadata: Metadata = {
@@ -21,8 +20,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b1014" },
-    { media: "(prefers-color-scheme: light)", color: "#e9ecee" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c1713" },
+    { media: "(prefers-color-scheme: light)", color: "#f4eee5" },
   ],
 };
 
@@ -34,31 +33,22 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link
-          rel="preload"
-          href="/fonts/archivo-100-900-latin.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
+        {/* Returning in the same session? Skip the terminal before first paint. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('am-site-unlocked')==='1')document.documentElement.dataset.unlocked='1'}catch(e){}",
+          }}
         />
-        <link
-          rel="preload"
-          href="/fonts/ibm-plex-mono-400-latin.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/ibm-plex-mono-500-latin.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
+        <noscript>
+          <style>{".gate{display:none!important}"}</style>
+        </noscript>
+        <link rel="preload" href="/fonts/anybody-var.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/public-sans-var.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="antialiased">
         <ThemeProvider>
-          <SystemBackdrop />
           {children}
           <BackToTop />
         </ThemeProvider>

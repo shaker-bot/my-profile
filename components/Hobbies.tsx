@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Music, Code, Gamepad2, Tv, ArrowLeft } from "lucide-react";
-import { Corners, RegMark } from "./hud";
+import { EASE } from "./Reveal";
 
 interface HobbyItem {
   title: string;
@@ -76,40 +76,18 @@ const hobbies: Hobby[] = [
   },
 ];
 
-/* Status semantics for tag chips: running / done / queued. */
 const LIVE_TAGS = ["Playing", "Watching", "Reading", "On Repeat", "Active"];
-const DONE_TAGS = ["Completed", "Shipped", "Favorite"];
-
-function tagStyle(tag: string): React.CSSProperties {
-  if (LIVE_TAGS.includes(tag)) {
-    return {
-      borderColor: "color-mix(in oklab, var(--online) 55%, var(--rule))",
-      color: "var(--online)",
-    };
-  }
-  if (DONE_TAGS.includes(tag)) {
-    return { borderColor: "var(--rule)", color: "var(--muted)" };
-  }
-  return {
-    borderColor: "color-mix(in oklab, var(--accent) 45%, var(--rule))",
-    color: "var(--accent)",
-  };
-}
 
 const slideVariants = {
-  enter: (dir: number) => ({ x: dir > 0 ? 48 : -48, opacity: 0 }),
-  center: { x: 0, opacity: 1, transition: { duration: 0.35, ease: "easeOut" } },
-  exit: (dir: number) => ({ x: dir > 0 ? -48 : 48, opacity: 0, transition: { duration: 0.25, ease: "easeIn" } }),
+  enter: (dir: number) => ({ y: dir > 0 ? 24 : -24, opacity: 0 }),
+  center: { y: 0, opacity: 1, transition: { duration: 0.6, ease: EASE } },
+  exit: (dir: number) => ({ y: dir > 0 ? -16 : 16, opacity: 0, transition: { duration: 0.25 } }),
 };
 
-const listContainer = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.05 } },
-};
-
+const listContainer = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const listItem = {
-  hidden: { opacity: 0, y: 10 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } },
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
 };
 
 export default function Hobbies() {
@@ -126,208 +104,105 @@ export default function Hobbies() {
   };
 
   return (
-    <section
-      aria-labelledby="hobbies-heading"
-      className="relative min-h-screen px-5 sm:px-6 md:px-10 pt-24 sm:pt-28 md:pt-32 pb-20 sm:pb-24"
-    >
-      <div className="max-w-6xl mx-auto">
-        {/* ── Module strip ── */}
+    <section aria-labelledby="hobbies-heading" className="min-h-screen pt-32 sm:pt-36 md:pt-44 pb-24">
+      <div className="wrap">
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
-          className="flex items-center justify-between gap-4 pb-3 mb-8 sm:mb-10"
-          style={{ borderBottom: "1px solid var(--rule)" }}
+          transition={{ duration: 0.9, ease: EASE }}
+          className="grid grid-cols-12 gap-x-8 gap-y-6 mb-14 md:mb-20 items-end"
         >
-          <span className="flex items-center gap-3">
-            <RegMark />
-            <span className="index-num">MODULE 04</span>
-          </span>
-          <span className="flex items-center gap-3">
-            <span className="meta">Off-Duty</span>
-            <RegMark />
-          </span>
+          <h1
+            id="hobbies-heading"
+            className="col-span-12 md:col-span-8 type-display text-[clamp(3rem,8vw,7rem)]"
+          >
+            Beyond the Code
+          </h1>
+          <p className="col-span-12 md:col-span-4 text-[1.1rem] text-[color:var(--muted)] max-w-[30ch] md:ml-auto text-pretty">
+            A few things I enjoy when I&apos;m not in front of a terminal.
+          </p>
         </motion.div>
 
-        {/* ── Page head ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.05, ease: [0.2, 0.7, 0.2, 1] }}
-          className="grid grid-cols-12 gap-x-8 gap-y-5 mb-12 sm:mb-16 items-end"
-        >
-          <div className="col-span-12 md:col-span-8">
-            <h1
-              id="hobbies-heading"
-              className="type-display text-[2.5rem] min-[420px]:text-[3.25rem] sm:text-6xl md:text-7xl text-[color:var(--foreground)]"
-            >
-              Beyond the Code
-            </h1>
-          </div>
-          <div className="col-span-12 md:col-span-4">
-            <p className="text-[0.95rem] leading-relaxed text-[color:var(--muted)] md:text-right max-w-sm md:ml-auto text-pretty">
-              A few things I enjoy when I&apos;m not in front of a terminal.
-            </p>
-          </div>
-        </motion.div>
-
-        {/* ── View switcher ── */}
-        <div className="relative">
-          <AnimatePresence mode="popLayout" custom={direction}>
-            {!selected ? (
-              <motion.div
-                key="grid"
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-              >
-                <motion.div
-                  variants={listContainer}
-                  initial="hidden"
-                  animate="show"
-                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-                >
-                  {hobbies.map((hobby, index) => {
-                    const Icon = hobby.icon;
-                    return (
-                      <motion.button
-                        key={hobby.title}
-                        variants={listItem}
+        <AnimatePresence mode="popLayout" custom={direction}>
+          {!selected ? (
+            <motion.div key="grid" custom={direction} variants={slideVariants} initial="enter" animate="center" exit="exit">
+              <motion.ul variants={listContainer} initial="hidden" animate="show">
+                {hobbies.map((hobby) => {
+                  const Icon = hobby.icon;
+                  return (
+                    <motion.li key={hobby.title} variants={listItem} className="border-t border-[color:var(--rule)] last:border-b">
+                      <button
                         onClick={() => openHobby(hobby)}
                         aria-label={`Read more about ${hobby.title}`}
-                        className="hud-panel armable group relative flex flex-col text-left p-6 sm:p-7 min-h-[44px]"
+                        className="group w-full grid grid-cols-12 gap-x-8 gap-y-2 py-7 md:py-9 text-left items-baseline"
                       >
-                        <Corners />
-
-                        <div className="flex items-center justify-between mb-8">
-                          <span className="index-num">
-                            SLOT {String(index + 1).padStart(2, "0")}
+                        <span className="col-span-12 md:col-span-5 flex items-center gap-4">
+                          <Icon className="w-5 h-5 shrink-0 text-[color:var(--muted)] group-hover:text-[color:var(--accent)] transition-colors" aria-hidden="true" />
+                          <span className="type-title text-[clamp(1.75rem,3.2vw,2.6rem)] group-hover:text-[color:var(--accent)] transition-colors">
+                            {hobby.title}
                           </span>
-                          <Icon
-                            className="w-4 h-4 text-[color:var(--muted)] transition-colors group-hover:text-[color:var(--accent)]"
-                            aria-hidden="true"
-                          />
-                        </div>
-
-                        <h3 className="type-title text-2xl sm:text-[1.75rem] text-[color:var(--foreground)] group-hover:text-[color:var(--accent)] transition-colors mb-3">
-                          {hobby.title}
-                        </h3>
-
-                        <p className="text-[0.92rem] leading-relaxed text-[color:var(--muted)] mb-8 max-w-sm text-pretty">
-                          {hobby.description}
-                        </p>
-
-                        <p className="meta mt-auto flex items-center gap-2 transition-colors group-hover:text-[color:var(--accent)]">
-                          Read More
-                          <span className="inline-shift" aria-hidden="true">→</span>
-                        </p>
-                      </motion.button>
-                    );
-                  })}
-
-                  {/* Expansion slot keeps the bay symmetrical on lg */}
-                  <div
-                    aria-hidden="true"
-                    className="hidden lg:flex flex-col justify-between p-6 sm:p-7"
-                    style={{ border: "1px dashed var(--border)" }}
-                  >
-                    <span className="index-num" style={{ color: "var(--muted-2)" }}>
-                      SLOT 06
-                    </span>
-                    <span className="meta">— and whatever ships next</span>
-                  </div>
-                </motion.div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key={selected.title}
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-              >
-                {/* Breadcrumb */}
-                <div className="flex items-center gap-3 mb-10">
-                  <button
-                    onClick={goBack}
-                    aria-label="Back to all hobbies"
-                    className="group inline-flex items-center gap-2 px-3 py-1.5 min-h-[36px] meta text-[color:var(--foreground)] hover:text-[color:var(--accent)] hover:border-[color:var(--accent)] transition-colors"
-                    style={{ border: "1px solid var(--rule)" }}
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
-                    All Hobbies
-                  </button>
-                  <span className="meta" aria-hidden="true">/</span>
-                  <span className="meta text-[color:var(--foreground)]">
-                    {selected.title}
-                  </span>
-                </div>
-
-                {/* Detail head */}
-                <div
-                  className="grid grid-cols-12 gap-x-8 gap-y-4 pb-8 mb-2 items-end"
-                  style={{ borderBottom: "1px solid var(--rule)" }}
-                >
-                  <div className="col-span-12 md:col-span-8">
-                    <div className="flex items-center gap-3 mb-3">
-                      <selected.icon className="w-4 h-4 text-[color:var(--muted)]" aria-hidden="true" />
-                      <span className="meta">Log Entry</span>
-                    </div>
-                    <h2 className="type-display text-[2.25rem] sm:text-5xl md:text-6xl text-[color:var(--foreground)]">
-                      {selected.title}
-                    </h2>
-                  </div>
-                  <div className="col-span-12 md:col-span-4">
-                    <p className="text-[0.95rem] leading-relaxed text-[color:var(--muted)] md:text-right max-w-sm md:ml-auto text-pretty">
-                      {selected.description}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Item ledger */}
-                <motion.div
-                  variants={listContainer}
-                  initial="hidden"
-                  animate="show"
-                >
-                  {selected.items.map((hobbyItem, i) => (
-                    <motion.div
-                      key={i}
-                      variants={listItem}
-                      className="grid grid-cols-[auto,1fr,auto] items-baseline gap-6 py-5 hover:bg-[color:var(--surface)] transition-colors"
-                      style={{ borderBottom: "1px solid var(--rule)" }}
-                    >
-                      <span className="index-num w-8 tabular-nums">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="type-title text-lg md:text-xl text-[color:var(--foreground)] truncate">
-                          {hobbyItem.title}
-                        </p>
-                        {hobbyItem.subtitle && (
-                          <p className="mono text-xs text-[color:var(--muted)] mt-0.5">
-                            {hobbyItem.subtitle}
-                          </p>
-                        )}
-                      </div>
-                      {hobbyItem.tag && (
-                        <span
-                          className="chip whitespace-nowrap uppercase tracking-[0.08em]"
-                          style={tagStyle(hobbyItem.tag)}
-                        >
-                          {hobbyItem.tag}
                         </span>
+                        <span className="col-span-12 md:col-span-6 text-[1.05rem] text-[color:var(--muted)] max-w-[48ch] text-pretty">
+                          {hobby.description}
+                        </span>
+                        <span className="hidden md:block col-span-1 text-right text-[1.3rem]" aria-hidden="true">
+                          <span className="nudge">→</span>
+                        </span>
+                      </button>
+                    </motion.li>
+                  );
+                })}
+              </motion.ul>
+            </motion.div>
+          ) : (
+            <motion.div key={selected.title} custom={direction} variants={slideVariants} initial="enter" animate="center" exit="exit">
+              <button
+                onClick={goBack}
+                aria-label="Back to all hobbies"
+                className="btn btn-quiet mb-10"
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                All hobbies
+              </button>
+
+              <div className="grid grid-cols-12 gap-x-8 gap-y-4 pb-10 items-end">
+                <h2 className="col-span-12 md:col-span-7 type-display text-[clamp(2.5rem,6vw,5rem)] flex items-center gap-5">
+                  <selected.icon className="w-8 h-8 text-[color:var(--accent)]" aria-hidden="true" />
+                  {selected.title}
+                </h2>
+                <p className="col-span-12 md:col-span-5 text-[1.1rem] text-[color:var(--muted)] max-w-[40ch] md:ml-auto text-pretty">
+                  {selected.description}
+                </p>
+              </div>
+
+              <motion.ul variants={listContainer} initial="hidden" animate="show">
+                {selected.items.map((item, i) => (
+                  <motion.li
+                    key={i}
+                    variants={listItem}
+                    className="grid grid-cols-[1fr,auto] items-baseline gap-6 py-6 border-t border-[color:var(--rule)] last:border-b"
+                  >
+                    <div className="min-w-0">
+                      <p className="type-title text-[1.6rem] truncate">{item.title}</p>
+                      {item.subtitle && (
+                        <p className="text-[0.98rem] text-[color:var(--muted)] mt-0.5">{item.subtitle}</p>
                       )}
-                    </motion.div>
-                  ))}
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+                    </div>
+                    {item.tag && (
+                      <span
+                        className="text-[0.98rem] font-medium whitespace-nowrap inline-flex items-center gap-2"
+                        style={{ color: LIVE_TAGS.includes(item.tag) ? "var(--moss)" : "var(--muted)" }}
+                      >
+                        {LIVE_TAGS.includes(item.tag) && <span className="live-dot" aria-hidden="true" />}
+                        {item.tag}
+                      </span>
+                    )}
+                  </motion.li>
+                ))}
+              </motion.ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );

@@ -1,62 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTheme } from "next-themes";
-import { Menu, Moon, Sun, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { StatusDot } from "./hud";
+import { useTheme } from "next-themes";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import { EASE } from "./Reveal";
 
 const sectionLinks = [
-  { label: "Experience", href: "#experience", num: "01" },
-  { label: "Skills",     href: "#skills",     num: "02" },
-  { label: "Education",  href: "#education",  num: "03" },
+  { label: "Experience", href: "#experience" },
+  { label: "Skills", href: "#skills" },
+  { label: "Education", href: "#education" },
 ];
 
-/* Local console clock, rendered only after mount to stay hydration-safe. */
-function Clock() {
-  const [now, setNow] = useState<string>(() =>
-    new Date().toLocaleTimeString("en-GB", { hour12: false })
-  );
-
-  useEffect(() => {
-    const id = setInterval(
-      () => setNow(new Date().toLocaleTimeString("en-GB", { hour12: false })),
-      1000
-    );
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <span
-      aria-hidden="true"
-      className="mono text-[0.7rem] tabular-nums text-[color:var(--muted)] hidden lg:inline"
-    >
-      {now}
-    </span>
-  );
-}
-
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [mounted, setMounted] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("");
+  const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 40, restDelta: 0.001 });
 
   useEffect(() => {
     setMounted(true);
-    const onScroll = () => {
-      setScrolled(window.scrollY > 20);
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(window.scrollY / max, 1) : 0);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -64,327 +36,191 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!isHome) return;
-    const ids = sectionLinks.map((l) => l.href.slice(1));
-    const observers: IntersectionObserver[] = [];
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
+    const obs: IntersectionObserver[] = [];
+    sectionLinks.forEach(({ href }) => {
+      const el = document.getElementById(href.slice(1));
       if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActiveSection(id); },
+      const o = new IntersectionObserver(
+        ([e]) => {
+          if (e.isIntersecting) setActive(href.slice(1));
+        },
         { rootMargin: "-40% 0px -55% 0px" }
       );
-      obs.observe(el);
-      observers.push(obs);
+      o.observe(el);
+      obs.push(o);
     });
-    return () => observers.forEach((o) => o.disconnect());
+    return () => obs.forEach((o) => o.disconnect());
   }, [isHome]);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
+        setOpen(false);
+        menuButton.current?.focus();
       }
     };
-    document.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [menuOpen]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
-  const scrollTo = (href: string) => {
+  const go = (href: string) => {
+    setOpen(false);
     document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleSectionClick = (href: string) => {
-    scrollTo(href);
-    setMenuOpen(false);
-  };
+  const isDark = mounted && resolvedTheme === "dark";
+
+  const linkClass = (on: boolean) =>
+    `link text-[1rem] font-medium transition-colors ${
+      on ? "text-[color:var(--accent)]" : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
+    }`;
 
   return (
-    <motion.nav
-      initial={{ y: -56, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
+    <nav
       aria-label="Primary"
-      className={`fixed top-0 left-0 right-0 z-50 transition-[background,border,backdrop-filter] duration-300 ${
-        scrolled ? "backdrop-blur-md shadow-md" : ""
-      }`}
+      className="fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500"
       style={{
-        background: scrolled || menuOpen
-          ? "color-mix(in oklab, var(--background) 92%, transparent)"
-          : "transparent",
-        borderBottom: `1px solid ${scrolled || menuOpen ? "var(--rule)" : "transparent"}`,
+        background: scrolled ? "color-mix(in oklab, var(--background) 86%, transparent)" : "transparent",
+        backdropFilter: scrolled ? "blur(14px) saturate(1.2)" : undefined,
+        WebkitBackdropFilter: scrolled ? "blur(14px) saturate(1.2)" : undefined,
+        boxShadow: scrolled ? "0 1px 0 var(--rule)" : "none",
       }}
     >
-      {/* Scroll telemetry — the registration bar doubles as a progress gauge */}
-      <div
-        className="h-[3px]"
-        style={{ background: "color-mix(in oklab, var(--accent) 22%, transparent)" }}
-        aria-hidden="true"
-      >
-        <div
-          className="h-full origin-left"
-          style={{
-            background: "var(--accent)",
-            transform: `scaleX(${progress})`,
-            boxShadow: "0 0 10px var(--glow)",
-          }}
-        />
-      </div>
-
       <a
         href="#main-content"
-        className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-4 focus-visible:top-2 focus-visible:z-[60] focus-visible:px-3 focus-visible:py-1.5 focus-visible:font-mono focus-visible:text-xs focus-visible:uppercase focus-visible:tracking-[0.08em]"
-        style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-[color:var(--foreground)] focus:text-[color:var(--background)]"
       >
-        Skip to content
+        Skip to main content
       </a>
 
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 md:px-10 h-14 flex items-center justify-between gap-2">
-        {/* ── Callsign ── */}
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          title="Back to top"
-          className="group flex items-center gap-3 min-h-[44px] text-[color:var(--foreground)]"
-        >
-          <span
-            className="mono text-[0.8rem] font-medium px-2 py-1 leading-none transition-colors group-hover:text-[color:var(--accent-ink)] group-hover:bg-[color:var(--accent)]"
-            style={{ border: "1px solid var(--foreground)" }}
+      <div className="wrap flex h-[4.25rem] items-center justify-between gap-6">
+        {isHome ? (
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="type-title text-[1.4rem] hover:text-[color:var(--accent)] transition-colors"
+            aria-label="Abhishek Mathews, back to top"
           >
-            AM
-          </span>
-          <span className="hidden md:inline meta" aria-hidden="true">Abhishek Mathews</span>
-        </button>
+            Abhishek Mathews
+          </button>
+        ) : (
+          <Link
+            href="/"
+            rel="home"
+            className="type-title text-[1.4rem] hover:text-[color:var(--accent)] transition-colors"
+          >
+            Abhishek Mathews
+          </Link>
+        )}
 
-        {/* ── Section nav (desktop) ── */}
-        <div className="hidden sm:flex items-center gap-1">
-          {isHome
-            ? sectionLinks.map((link) => {
-                const id = link.href.slice(1);
-                const isActive = activeSection === id;
-                return (
-                  <button
-                    key={link.href}
-                    onClick={() => scrollTo(link.href)}
-                    aria-current={isActive ? "location" : undefined}
-                    className={`group relative px-3 py-2 transition-colors ${
-                      isActive
-                        ? "text-[color:var(--accent)]"
-                        : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
-                    }`}
-                  >
-                    <span className="flex items-baseline gap-1.5">
-                      <span aria-hidden="true" className="mono text-[0.62rem] opacity-60">
-                        {link.num}
-                      </span>
-                      <span className="mono text-[0.78rem] uppercase tracking-[0.1em]">
-                        {link.label}
-                      </span>
-                    </span>
-                    {isActive ? (
-                      <motion.span
-                        layoutId="nav-underline"
-                        className="absolute left-3 right-3 bottom-1 h-px"
-                        style={{ background: "var(--accent)", boxShadow: "0 0 8px var(--glow)" }}
-                      />
-                    ) : (
-                      <span
-                        className="absolute left-3 right-3 bottom-1 h-px scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
-                        style={{ background: "currentColor" }}
-                      />
-                    )}
-                  </button>
-                );
-              })
-            : sectionLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={`/${link.href}`}
-                  className="group relative px-3 py-2 text-[color:var(--foreground)] hover:text-[color:var(--accent)] transition-colors"
-                >
-                  <span className="flex items-baseline gap-1.5">
-                    <span aria-hidden="true" className="mono text-[0.62rem] opacity-60">{link.num}</span>
-                    <span className="mono text-[0.78rem] uppercase tracking-[0.1em]">{link.label}</span>
-                  </span>
-                  <span
-                    className="absolute left-3 right-3 bottom-1 h-px scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
-                    style={{ background: "currentColor" }}
-                  />
-                </Link>
-              ))}
-
+        <div className="hidden md:flex items-center gap-7">
+          {sectionLinks.map((l) =>
+            isHome ? (
+              <button
+                key={l.href}
+                type="button"
+                onClick={() => go(l.href)}
+                aria-current={active === l.href.slice(1) ? "true" : undefined}
+                className={linkClass(active === l.href.slice(1))}
+              >
+                {l.label}
+              </button>
+            ) : (
+              <Link key={l.href} href={`/${l.href}`} className={linkClass(false)}>
+                {l.label}
+              </Link>
+            )
+          )}
           <Link
             href="/hobbies"
             aria-current={pathname === "/hobbies" ? "page" : undefined}
-            className={`group relative px-3 py-2 transition-colors ${
-              pathname === "/hobbies"
-                ? "text-[color:var(--accent)]"
-                : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
-            }`}
+            className={linkClass(pathname === "/hobbies")}
           >
-            <span className="flex items-baseline gap-1.5">
-              <span aria-hidden="true" className="mono text-[0.62rem] opacity-60">04</span>
-              <span className="mono text-[0.78rem] uppercase tracking-[0.1em]">Hobbies</span>
-            </span>
-            {pathname === "/hobbies" ? (
-              <span
-                className="absolute left-3 right-3 bottom-1 h-px"
-                style={{ background: "var(--accent)", boxShadow: "0 0 8px var(--glow)" }}
-              />
-            ) : (
-              <span
-                className="absolute left-3 right-3 bottom-1 h-px scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
-                style={{ background: "currentColor" }}
-              />
-            )}
+            Hobbies
           </Link>
+          <ThemeButton isDark={isDark} onToggle={() => setTheme(isDark ? "light" : "dark")} />
         </div>
 
-        {/* ── Telemetry + controls ── */}
-        <div className="flex items-center gap-3">
-          {mounted && <Clock />}
-          <span
-            aria-hidden="true"
-            className="hidden md:flex items-center gap-2 meta"
-          >
-            <StatusDot />
-            <span style={{ color: "var(--online)" }}>Online</span>
-          </span>
-
-          {/* Theme toggle */}
-          <AnimatePresence mode="wait">
-            {mounted && (
-              <motion.button
-                key={theme}
-                initial={{ opacity: 0, rotate: -60 }}
-                animate={{ opacity: 1, rotate: 0 }}
-                exit={{ opacity: 0, rotate: 60 }}
-                transition={{ duration: 0.25 }}
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                className="w-11 h-11 flex items-center justify-center transition-colors hover:text-[color:var(--accent)]"
-                style={{ color: "var(--foreground)" }}
-                aria-label="Toggle dark mode"
-              >
-                {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </motion.button>
-            )}
-          </AnimatePresence>
-
-          {/* Mobile menu toggle */}
+        <div className="flex md:hidden items-center gap-1">
+          <ThemeButton isDark={isDark} onToggle={() => setTheme(isDark ? "light" : "dark")} />
           <button
-            ref={menuButtonRef}
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav-panel"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="sm:hidden w-11 h-11 flex items-center justify-center transition-colors hover:text-[color:var(--accent)]"
-            style={{ color: "var(--foreground)" }}
+            ref={menuButton}
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-[color:var(--surface-2)] transition-colors"
           >
-            {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {open ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {/* ── Mobile menu panel ── */}
+      {isHome && (
+        <motion.span className="progress-line" style={{ scaleX: progress }} aria-hidden="true" />
+      )}
+
       <AnimatePresence>
-        {menuOpen && (
+        {open && (
           <motion.div
-            key="mobile-panel"
-            id="mobile-nav-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site navigation"
+            id="mobile-menu"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="sm:hidden border-t"
-            style={{
-              background: "color-mix(in oklab, var(--background) 96%, transparent)",
-              borderColor: "var(--rule)",
-            }}
+            transition={{ duration: 0.35, ease: EASE }}
+            className="md:hidden border-t border-[color:var(--rule)]"
+            style={{ background: "var(--background)" }}
           >
-            <ul className="px-5 py-3">
-              {isHome
-                ? sectionLinks.map((link) => {
-                    const id = link.href.slice(1);
-                    const isActive = activeSection === id;
-                    return (
-                      <li key={link.href}>
-                        <button
-                          onClick={() => handleSectionClick(link.href)}
-                          aria-current={isActive ? "location" : undefined}
-                          className={`w-full flex items-baseline justify-between py-4 min-h-[44px] transition-colors ${
-                            isActive
-                              ? "text-[color:var(--accent)]"
-                              : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
-                          }`}
-                          style={{ borderBottom: "1px solid var(--rule)" }}
-                        >
-                          <span className="flex items-baseline gap-3">
-                            <span aria-hidden="true" className="mono text-[0.68rem] opacity-60">
-                              {link.num}
-                            </span>
-                            <span className="type-title text-xl leading-none">
-                              {link.label}
-                            </span>
-                          </span>
-                          <span aria-hidden="true" className="meta">
-                            {isActive ? "Here" : "Jump →"}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })
-                : sectionLinks.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={`/${link.href}`}
-                        onClick={() => setMenuOpen(false)}
-                        className="w-full flex items-baseline justify-between py-4 min-h-[44px] text-[color:var(--foreground)] hover:text-[color:var(--accent)] transition-colors"
-                        style={{ borderBottom: "1px solid var(--rule)" }}
-                      >
-                        <span className="flex items-baseline gap-3">
-                          <span aria-hidden="true" className="mono text-[0.68rem] opacity-60">
-                            {link.num}
-                          </span>
-                          <span className="type-title text-xl leading-none">
-                            {link.label}
-                          </span>
-                        </span>
-                        <span aria-hidden="true" className="meta">Jump →</span>
-                      </Link>
-                    </li>
-                  ))}
+            <ul className="wrap py-4" aria-label="Site navigation">
+              {sectionLinks.map((l) => (
+                <li key={l.href}>
+                  {isHome ? (
+                    <button
+                      type="button"
+                      onClick={() => go(l.href)}
+                      className="w-full text-left py-3 type-title text-[1.6rem] hover:text-[color:var(--accent)]"
+                    >
+                      {l.label}
+                    </button>
+                  ) : (
+                    <Link
+                      href={`/${l.href}`}
+                      onClick={() => setOpen(false)}
+                      className="block py-3 type-title text-[1.6rem] hover:text-[color:var(--accent)]"
+                    >
+                      {l.label}
+                    </Link>
+                  )}
+                </li>
+              ))}
               <li>
                 <Link
                   href="/hobbies"
-                  onClick={() => setMenuOpen(false)}
-                  aria-current={pathname === "/hobbies" ? "page" : undefined}
-                  className={`w-full flex items-baseline justify-between py-4 min-h-[44px] transition-colors ${
-                    pathname === "/hobbies"
-                      ? "text-[color:var(--accent)]"
-                      : "text-[color:var(--foreground)] hover:text-[color:var(--accent)]"
-                  }`}
+                  onClick={() => setOpen(false)}
+                  className="block py-3 type-title text-[1.6rem] hover:text-[color:var(--accent)]"
                 >
-                  <span className="flex items-baseline gap-3">
-                    <span aria-hidden="true" className="mono text-[0.68rem] opacity-60">04</span>
-                    <span className="type-title text-xl leading-none">Hobbies</span>
-                  </span>
-                  <span aria-hidden="true" className="meta">
-                    {pathname === "/hobbies" ? "Here" : "Visit →"}
-                  </span>
+                  Hobbies
                 </Link>
               </li>
             </ul>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </nav>
+  );
+}
+
+function ThemeButton({ isDark, onToggle }: { isDark: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label="Toggle dark mode"
+      className="flex h-11 w-11 items-center justify-center rounded-full text-[color:var(--foreground)] hover:bg-[color:var(--surface-2)] transition-colors"
+    >
+      {isDark ? <Sun className="w-[18px] h-[18px]" aria-hidden="true" /> : <Moon className="w-[18px] h-[18px]" aria-hidden="true" />}
+    </button>
   );
 }
