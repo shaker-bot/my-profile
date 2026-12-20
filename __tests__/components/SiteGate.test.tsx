@@ -66,7 +66,8 @@ describe("SiteGate terminal", () => {
     expect(screen.getByText("Dawa")).toBeInTheDocument();
     expect(screen.getByText("Mashle")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "mashle-nu.vercel.app" })).toHaveAttribute("href", "https://mashle-nu.vercel.app");
-    expect(screen.getAllByRole("link", { name: "source" })).toHaveLength(2);
+    expect(screen.getByText("Noidisbo")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "source" })).toHaveLength(3);
   });
 
   it("lists hobbies without placeholder entries", () => {

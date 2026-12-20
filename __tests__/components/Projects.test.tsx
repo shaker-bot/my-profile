@@ -25,12 +25,13 @@ describe("Projects", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Side projects" })).toBeInTheDocument();
   });
 
-  it("renders one article per project, Dawa then Mashle", () => {
+  it("renders one article per project, Dawa then Mashle then Noidisbo", () => {
     render(<Projects />);
     const articles = screen.getAllByRole("article");
-    expect(articles).toHaveLength(2);
+    expect(articles).toHaveLength(3);
     expect(within(articles[0]).getByRole("heading", { level: 2 })).toHaveTextContent("Dawa");
     expect(within(articles[1]).getByRole("heading", { level: 2 })).toHaveTextContent("Mashle");
+    expect(within(articles[2]).getByRole("heading", { level: 2 })).toHaveTextContent("Noidisbo");
   });
 
   it.each(projects)("shows $name's screenshot, tagline and tools", (project) => {
@@ -66,5 +67,11 @@ describe("Projects", () => {
     const open = within(article).getByRole("link", { name: new RegExp(`open ${name}`, "i") });
     expect(open).toHaveAttribute("href", url);
     expect(open).toHaveAttribute("target", "_blank");
+  });
+
+  it("shows no Open link for Noidisbo, which has no live site", () => {
+    render(<Projects />);
+    const article = screen.getByRole("article", { name: "Noidisbo" });
+    expect(within(article).queryByRole("link", { name: /open noidisbo/i })).not.toBeInTheDocument();
   });
 });

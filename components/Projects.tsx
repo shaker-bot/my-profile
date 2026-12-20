@@ -141,7 +141,7 @@ export default function Projects() {
             Side projects
           </h1>
           <p className="col-span-12 md:col-span-5 text-[1.0625rem] leading-relaxed text-[color:var(--muted)] max-w-md md:ml-auto text-pretty">
-            Two apps I&apos;m building in my own time, from first commit to deploy.
+            Things I&apos;m building in my own time, from first commit to deploy.
           </p>
         </motion.div>
 

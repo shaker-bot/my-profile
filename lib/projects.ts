@@ -75,4 +75,26 @@ export const projects: Project[] = [
       { label: "Test", tools: ["Vitest"] },
     ],
   },
+  {
+    slug: "noidisbo",
+    name: "Noidisbo",
+    tagline: "Reverse engineering a note-taking app by rebuilding Obsidian's core from scratch.",
+    summary:
+      "An exploration of how a tool like Obsidian works under the hood, worked out from its behaviour and rebuilt with no shared code. A local-first desktop app over a folder of plain Markdown files, with wikilinks, backlinks, a graph view, live sync with disk, and a live-preview editor that shows raw syntax only around the cursor.",
+    status: "Exploration",
+    platforms: "macOS desktop",
+    screenshot: {
+      src: "/projects/noidisbo.jpg",
+      alt: "Noidisbo's editor: a Welcome note with wikilinks in live preview, the vault's files on the left, and backlinks and an outline on the right.",
+      width: 1600,
+      height: 1000,
+    },
+    repo: "https://github.com/shaker-bot/noidisbo",
+    toolGroups: [
+      { label: "Build", tools: ["Electron", "React", "TypeScript", "electron-vite"] },
+      { label: "Editor", tools: ["CodeMirror 6", "Lezer", "markdown-it"] },
+      { label: "Data", tools: ["Plain Markdown files", "chokidar file watching"] },
+      { label: "Package", tools: ["electron-builder"] },
+    ],
+  },
 ];

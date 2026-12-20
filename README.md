@@ -18,9 +18,9 @@ are self-hosted from `public/fonts`, so the site makes no third-party requests.
   (outcomes from my Capital One work); experience timeline with tenure worked
   out from each role's dates; skills; education and certifications; a pointer
   to the Hobbies page; and a contact footer.
-- **Projects page** (`/projects`). My side projects, Dawa and Mashle, with
-  screenshots, a short write-up, the tools each one uses, and links to the live
-  app and the repo.
+- **Projects page** (`/projects`). My side projects, Dawa, Mashle and
+  Noidisbo, with screenshots, a short write-up, the tools each one uses, and
+  links to the live app (where there is one) and the repo.
 - **Hobbies page** (`/hobbies`). Video games, TV shows, reading, music and other things I do off
   the clock.
 - **Back-to-top** control, page transitions, and scroll reveals. All motion
