@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 
 export const metadata = {
   title: "Projects – Abhishek Mathews",
-  description: "Side projects Abhishek Mathews is building: Dawa, a medication tracker for caregivers, and Mashle, private word games for friends.",
+  description: "Side projects Abhishek Mathews is building: Dawa, a medication tracker for caregivers; Mashle, private word games for friends; Noidisbo, a Markdown notes app; and Blood Boy, six small programs in the Blood language.",
 };
 
 export default function ProjectsPage() {

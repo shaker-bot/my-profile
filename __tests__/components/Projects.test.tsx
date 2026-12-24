@@ -25,13 +25,14 @@ describe("Projects", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Side projects" })).toBeInTheDocument();
   });
 
-  it("renders one article per project, Dawa then Mashle then Noidisbo", () => {
+  it("renders one article per project, Dawa, Mashle, Noidisbo, then Blood Boy", () => {
     render(<Projects />);
     const articles = screen.getAllByRole("article");
-    expect(articles).toHaveLength(3);
+    expect(articles).toHaveLength(4);
     expect(within(articles[0]).getByRole("heading", { level: 2 })).toHaveTextContent("Dawa");
     expect(within(articles[1]).getByRole("heading", { level: 2 })).toHaveTextContent("Mashle");
     expect(within(articles[2]).getByRole("heading", { level: 2 })).toHaveTextContent("Noidisbo");
+    expect(within(articles[3]).getByRole("heading", { level: 2 })).toHaveTextContent("Blood Boy");
   });
 
   it.each(projects)("shows $name's screenshot, tagline and tools", (project) => {
@@ -69,9 +70,9 @@ describe("Projects", () => {
     expect(open).toHaveAttribute("target", "_blank");
   });
 
-  it("shows no Open link for Noidisbo, which has no live site", () => {
+  it.each(["Noidisbo", "Blood Boy"])("shows no Open link for %s, which has no live site", (name) => {
     render(<Projects />);
-    const article = screen.getByRole("article", { name: "Noidisbo" });
-    expect(within(article).queryByRole("link", { name: /open noidisbo/i })).not.toBeInTheDocument();
+    const article = screen.getByRole("article", { name });
+    expect(within(article).queryByRole("link", { name: /^open/i })).not.toBeInTheDocument();
   });
 });
