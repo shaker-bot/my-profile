@@ -97,4 +97,25 @@ export const projects: Project[] = [
       { label: "Package", tools: ["electron-builder"] },
     ],
   },
+  {
+    slug: "blood-boy",
+    name: "Blood Boy",
+    tagline: "Six small programs written in Blood, a new language that's still pre-alpha.",
+    summary:
+      "A falling-sand toy compiled to WebAssembly, a dungeon crawler whose floors are proved winnable by a model checker, a pixel canvas everyone paints on together, a system monitor that draws your CPU as a heartbeat, a tiny programming language of its own, and a synth that turns text files into music.",
+    status: "Exploration",
+    platforms: "Web · Terminal",
+    screenshot: {
+      src: "/projects/blood-boy.jpg",
+      alt: "Platelet, the falling-sand toy: its name in glass tubes of blood with the first letter leaking, above a burning cabin and a pond of plants, with a rack of materials below.",
+      width: 1600,
+      height: 1000,
+    },
+    repo: "https://github.com/shaker-bot/blood-boy",
+    toolGroups: [
+      { label: "Build", tools: ["Blood", "WebAssembly", "JavaScript"] },
+      { label: "Data", tools: ["SQLite", "Server-sent events"] },
+      { label: "Test", tools: ["blood test", "Blood's verify model checker"] },
+    ],
+  },
 ];
