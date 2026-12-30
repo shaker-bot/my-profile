@@ -1,5 +1,6 @@
 import Hero from "@/components/Hero";
 import Highlights from "@/components/Highlights";
+import FeaturedProjects from "@/components/FeaturedProjects";
 import Experience from "@/components/Experience";
 import Skills from "@/components/Skills";
 import Education from "@/components/Education";
@@ -19,6 +20,7 @@ export default function Home() {
     <main id="main-content" className="min-h-screen overflow-x-clip">
       <Hero />
       <Highlights />
+      <FeaturedProjects />
       <Experience />
       <Skills />
       <Education />

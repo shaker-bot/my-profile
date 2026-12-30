@@ -18,7 +18,7 @@ test.describe("Without JavaScript", () => {
 
   test("projects page shows its content", async ({ page }) => {
     await page.goto("/projects");
-    await expect(page.getByRole("heading", { name: "Side projects" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Side projects", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Dawa" })).toBeVisible();
   });
 

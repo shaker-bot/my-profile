@@ -65,6 +65,7 @@ describe("Home Page", () => {
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual([
       "What the work changed",
+      "Side projects",
       "Work experience",
       "Skills & expertise",
       "Education",

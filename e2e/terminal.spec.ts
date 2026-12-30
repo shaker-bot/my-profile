@@ -66,7 +66,7 @@ test.describe("Terminal intro", () => {
 
     // Out to Projects and back through a section link in the navbar.
     await page.getByRole("link", { name: "Projects", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Side projects" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Side projects", level: 1 })).toBeVisible();
     await page.getByRole("link", { name: "Experience", exact: true }).click();
     await expect(page).toHaveURL(/\/#experience$/);
     await expect(page.getByText("Hello, I'm Abhishek Mathews.")).toBeHidden();

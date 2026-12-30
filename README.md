@@ -15,7 +15,8 @@ are self-hosted from `public/fonts`, so the site makes no third-party requests.
   JavaScript off, and it stays unlocked for the rest of the browser session. A small "Skip intro" link covers phones and
   screen readers, and the terminal button in the navbar brings the shell back.
 - **Home page.** Hero with photo, resume download and contact links; highlights
-  (outcomes from my Capital One work); experience timeline with tenure worked
+  (outcomes from my Capital One work); the side projects, each with a
+  screenshot and a link to its write-up; experience timeline with tenure worked
   out from each role's dates; skills; education and certifications; a pointer
   to the Hobbies page; and a contact footer.
 - **Projects page** (`/projects`). My side projects, Dawa, Mashle,
@@ -125,7 +126,8 @@ components/
   Terminal.tsx          The terminal intro and its commands
   Navbar.tsx            Logo, the five nav items, terminal button, mobile menu;
                         identical on every page
-  Hero.tsx  Highlights.tsx  Experience.tsx  Skills.tsx  Education.tsx
+  Hero.tsx  Highlights.tsx  FeaturedProjects.tsx  Experience.tsx  Skills.tsx
+  Education.tsx
   OffTheClock.tsx  Footer.tsx  Projects.tsx  Hobbies.tsx
   SectionHeader.tsx  SystemBackdrop.tsx  BackToTop.tsx  ThemeProvider.tsx
   MotionProvider.tsx
@@ -150,6 +152,9 @@ it, so the two never disagree.
   `lib/profile.ts`. Tenure and "years at" labels are computed from each role's
   `period`.
 - **Side projects:** `lib/projects.ts`. Screenshots go in `public/projects/`.
+  The home page features the first four in that file
+  (`components/FeaturedProjects.tsx`), so reorder them there to change which
+  ones appear and in what order.
 - **Hobbies:** `lib/hobbies.ts`. Items still titled with a placeholder (such as
   "Book Title") are hidden from the page and the terminal; a hobby with nothing
   else shows as a plain card until you fill it in. The Side Projects list is

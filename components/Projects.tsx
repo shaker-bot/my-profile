@@ -19,12 +19,13 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
 
   return (
     <motion.article
+      id={project.slug}
       aria-labelledby={headingId}
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.7, ease: EASE }}
-      className="grid grid-cols-12 gap-x-0 md:gap-x-10 gap-y-10 items-start py-14 sm:py-20 border-t border-[color:var(--rule)]"
+      className="grid grid-cols-12 gap-x-0 md:gap-x-10 gap-y-10 items-start py-14 sm:py-20 border-t border-[color:var(--rule)] scroll-mt-16"
     >
       {/* Screenshot */}
       <figure className={`col-span-12 lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>

@@ -25,6 +25,12 @@ describe("Projects", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Side projects" })).toBeInTheDocument();
   });
 
+  it("gives each project an anchor the home page's cards can link to", () => {
+    render(<Projects />);
+    const ids = screen.getAllByRole("article").map((article) => article.id);
+    expect(ids).toEqual(projects.map((p) => p.slug));
+  });
+
   it("renders one article per project, Dawa, Mashle, Noidisbo, then Blood Boy", () => {
     render(<Projects />);
     const articles = screen.getAllByRole("article");

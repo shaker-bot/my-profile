@@ -55,6 +55,28 @@ test.describe("Home page (unlocked)", () => {
     expect((await page.request.get("/og.jpg")).ok()).toBe(true);
   });
 
+  // --- Side projects ---
+  test("features every side project between the results and the experience", async ({ page }) => {
+    const section = page.locator("section", { has: page.locator("#featured-projects-heading") });
+    await section.scrollIntoViewIfNeeded();
+    await expect(section.getByRole("heading", { name: "Side projects", level: 2 })).toBeVisible();
+    for (const name of ["Dawa", "Mashle", "Noidisbo", "Blood Boy"]) {
+      await expect(section.getByRole("heading", { name, level: 3 })).toBeVisible();
+    }
+    await expect(section.getByRole("img", { name: /Mashle's landing page/ })).toBeVisible();
+    await expect(section.getByRole("link", { name: /see my side projects/i })).toHaveAttribute("href", "/projects");
+  });
+
+  test("a project card opens that project's write-up on the Projects page", async ({ page }) => {
+    const section = page.locator("section", { has: page.locator("#featured-projects-heading") });
+    // Clicking the screenshot, not the name: the whole card is the link.
+    const card = section.getByRole("article").filter({ hasText: "Noidisbo" });
+    await card.click({ position: { x: 120, y: 160 } });
+    await expect(page).toHaveURL(/\/projects#noidisbo$/);
+    await expect(page.getByRole("heading", { name: "Noidisbo", level: 2 })).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "Dawa", level: 2 })).not.toBeInViewport();
+  });
+
   // --- Experience ---
   test("experience lists every role and switches the open record", async ({ page }) => {
     const exp = page.locator("#experience");

@@ -54,7 +54,7 @@ test.describe("Navigation", () => {
     const home = await layout();
 
     await page.getByRole("link", { name: "Projects", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Side projects" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Side projects", level: 1 })).toBeVisible();
     expect(await layout()).toEqual(home);
 
     await page.getByRole("link", { name: "Hobbies", exact: true }).click();
@@ -162,7 +162,7 @@ test.describe("Navigation", () => {
     await nav.evaluate((el) => el.setAttribute("data-kept", "1"));
 
     await page.getByRole("link", { name: "Projects", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Side projects" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Side projects", level: 1 })).toBeVisible();
     await expect(nav).toHaveAttribute("data-kept", "1");
 
     await page.getByRole("link", { name: "Hobbies", exact: true }).click();
@@ -183,7 +183,7 @@ test.describe("Navigation", () => {
   test("a page change never leaves a filter or transform on the page wrapper", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Projects", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Side projects" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Side projects", level: 1 })).toBeVisible();
     const wrapper = page.locator("#main-content").locator("xpath=..");
     await expect.poll(() => wrapper.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     expect(await wrapper.evaluate((el) => getComputedStyle(el).filter)).toBe("none");
