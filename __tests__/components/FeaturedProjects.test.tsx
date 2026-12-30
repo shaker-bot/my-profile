@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import FeaturedProjects from "@/components/FeaturedProjects";
 import { projects } from "@/lib/projects";
+import { hasCaseStudy } from "@/lib/caseStudies";
 
 jest.mock("framer-motion", () => require("@/test-utils/motionMock"));
 
@@ -41,11 +42,24 @@ describe("FeaturedProjects", () => {
     });
   });
 
-  it("links each card to that project's write-up, named by the project alone", () => {
+  it("links each card, named by the project alone, to its case study or else its write-up", () => {
     render(<FeaturedProjects />);
     for (const project of projects) {
-      expect(screen.getByRole("link", { name: project.name })).toHaveAttribute("href", `/projects#${project.slug}`);
+      const href = hasCaseStudy(project.slug) ? `/projects/${project.slug}` : `/projects#${project.slug}`;
+      expect(screen.getByRole("link", { name: project.name })).toHaveAttribute("href", href);
     }
+    expect(screen.getByRole("link", { name: "Mashle" })).toHaveAttribute("href", "/projects/mashle");
+    expect(screen.getByRole("link", { name: "Dawa" })).toHaveAttribute("href", "/projects#dawa");
+  });
+
+  it("says which cards lead to a case study", () => {
+    render(<FeaturedProjects />);
+    const cards = screen.getAllByRole("article");
+    projects.forEach((project, i) => {
+      const label = within(cards[i]).queryByText("Case study");
+      if (hasCaseStudy(project.slug)) expect(label).toBeInTheDocument();
+      else expect(label).not.toBeInTheDocument();
+    });
   });
 
   it("links to the full Projects page", () => {

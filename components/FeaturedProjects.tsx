@@ -5,12 +5,13 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { SectionHeader } from "./SectionHeader";
 import { projects, type Project } from "@/lib/projects";
+import { caseStudyPath, hasCaseStudy } from "@/lib/caseStudies";
 
 /*
   The home page's look at the side projects: a screenshot, a name and a
-  line each, linking to that project's full write-up on /projects. The
-  copy and screenshots come from lib/projects, the same source as the
-  Projects page.
+  line each. A card opens the project's case study when it has one, and
+  its write-up on /projects when it doesn't. The copy and screenshots
+  come from lib/projects, the same source as the Projects page.
 */
 
 /* The first four in lib/projects are shown; reorder there to change them. */
@@ -20,6 +21,8 @@ const EASE = [0.2, 0.7, 0.2, 1] as const;
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
   const isLive = project.status === "Live";
+  const caseStudy = hasCaseStudy(project.slug);
+  const href = caseStudy ? caseStudyPath(project.slug) : `/projects#${project.slug}`;
 
   return (
     <motion.article
@@ -56,7 +59,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           <h3 className="type-title text-[1.75rem] sm:text-[2rem]">
             {/* The link's ::after covers the whole card, so all of it is clickable
                 while screen readers hear just the project's name. */}
-            <Link href={`/projects#${project.slug}`} className="after:absolute after:inset-0 after:rounded-[24px]">
+            <Link href={href} className="after:absolute after:inset-0 after:rounded-[24px]">
               {project.name}
             </Link>
           </h3>
@@ -79,6 +82,12 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         <span>{project.status}</span>
         <span aria-hidden="true">·</span>
         <span>{project.platforms}</span>
+        {caseStudy && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className="text-[color:var(--foreground)]">Case study</span>
+          </>
+        )}
       </p>
     </motion.article>
   );

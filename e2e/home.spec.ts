@@ -77,6 +77,15 @@ test.describe("Home page (unlocked)", () => {
     await expect(page.getByRole("heading", { name: "Dawa", level: 2 })).not.toBeInViewport();
   });
 
+  test("the card of a project with a case study opens the case study", async ({ page }) => {
+    const section = page.locator("section", { has: page.locator("#featured-projects-heading") });
+    const card = section.getByRole("article").filter({ hasText: "Mashle" });
+    await expect(card.getByText("Case study")).toBeVisible();
+    await card.click({ position: { x: 120, y: 160 } });
+    await expect(page).toHaveURL(/\/projects\/mashle$/);
+    await expect(page.getByRole("heading", { name: "Mashle", level: 1 })).toBeVisible();
+  });
+
   // --- Experience ---
   test("experience lists every role and switches the open record", async ({ page }) => {
     const exp = page.locator("#experience");

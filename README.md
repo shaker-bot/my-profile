@@ -16,7 +16,7 @@ are self-hosted from `public/fonts`, so the site makes no third-party requests.
   screen readers, and the terminal button in the navbar brings the shell back.
 - **Home page.** Hero with photo, resume download and contact links; highlights
   (outcomes from my Capital One work); the side projects, each with a
-  screenshot and a link to its write-up; experience timeline with tenure worked
+  screenshot and a link to its case study or write-up; experience timeline with tenure worked
   out from each role's dates; skills; education and certifications; a pointer
   to the Hobbies page; and a contact footer.
 - **Projects page** (`/projects`). My side projects, Dawa, Mashle,
@@ -162,7 +162,8 @@ it, so the two never disagree.
   ones appear and in what order.
 - **Case studies:** `lib/caseStudies.ts`. An entry there with a project's slug
   gets its own page at `/projects/<slug>`, a "Read the case study" link on the
-  Projects page and a place in the sitemap. Everything in the Mashle one is
+  Projects page, its card on the home page pointed at it, and a place in the
+  sitemap. Everything in the Mashle one is
   taken from that project's README and code, so recheck it when Mashle changes.
 - **Hobbies:** `lib/hobbies.ts`. Items still titled with a placeholder (such as
   "Book Title") are hidden from the page and the terminal; a hobby with nothing
