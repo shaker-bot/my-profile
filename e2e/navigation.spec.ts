@@ -21,13 +21,60 @@ test.describe("Navigation", () => {
     await expect(page.getByRole("img", { name: /Dawa's Today screen/ })).toBeVisible();
   });
 
-  test("clicking AM logo on hobbies page scrolls to top (stays on page)", async ({
-    page,
-  }) => {
-    await page.goto("/hobbies");
-    await page.getByRole("button", { name: "AM", exact: true }).click();
-    // AM button calls scrollTo on hobbies page — URL stays at /hobbies
-    await expect(page).toHaveURL(/\/hobbies/);
+  for (const path of ["/projects", "/hobbies"]) {
+    test(`the logo goes back to the home page from ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await page.getByRole("link", { name: "Abhishek Mathews, home" }).click();
+      await expect(page).toHaveURL(/\/$/);
+      await expect(page.getByRole("heading", { name: "Abhishek Mathews", level: 1 })).toBeVisible();
+    });
+  }
+
+  test("the logo on the home page scrolls to the top and stays there", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => window.scrollTo({ top: 1500, behavior: "instant" }));
+    await page.getByRole("link", { name: "Abhishek Mathews, home" }).click();
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 }).toBeLessThan(50);
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("the navbar looks the same on every page", async ({ page }) => {
+    // Where each item sits, and whether the terminal button is there.
+    const layout = async () => {
+      const nav = page.getByRole("navigation", { name: "Primary" });
+      const boxes: Record<string, number> = {};
+      for (const name of ["Abhishek Mathews, home", "Experience", "Skills", "Education", "Projects", "Hobbies"]) {
+        boxes[name] = Math.round((await nav.getByRole("link", { name, exact: true }).boundingBox())!.x);
+      }
+      boxes.terminal = Math.round((await nav.getByRole("button", { name: "Open the terminal" }).boundingBox())!.x);
+      return boxes;
+    };
+
+    await page.goto("/");
+    const home = await layout();
+
+    await page.getByRole("link", { name: "Projects", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Side projects" })).toBeVisible();
+    expect(await layout()).toEqual(home);
+
+    await page.getByRole("link", { name: "Hobbies", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Beyond the Code" })).toBeVisible();
+    expect(await layout()).toEqual(home);
+  });
+
+  test("the terminal button on another page goes home and opens the terminal", async ({ page }) => {
+    await page.goto("/projects");
+    await page.getByRole("button", { name: "Open the terminal" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText("Hello, I'm Abhishek Mathews.")).toBeVisible();
+  });
+
+  test("an unknown address shows the site's own 404 page", async ({ page }) => {
+    await page.goto("/no-such-page");
+    await expect(page.getByRole("heading", { name: "Nothing lives here" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+    await page.getByRole("link", { name: "Back to the home page" }).click();
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test("View My Work button scrolls to experience section", async ({
@@ -44,13 +91,13 @@ test.describe("Navigation", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Experience" }).click();
+    await page.getByRole("link", { name: "Experience", exact: true }).click();
     await expect(page.locator("#experience")).toBeInViewport({ ratio: 0.1 });
   });
 
   test("navbar Skills button scrolls to skills section", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Skills" }).click();
+    await page.getByRole("link", { name: "Skills", exact: true }).click();
     await expect(page.locator("#skills")).toBeInViewport({ ratio: 0.1 });
   });
 
@@ -58,7 +105,7 @@ test.describe("Navigation", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Education" }).click();
+    await page.getByRole("link", { name: "Education", exact: true }).click();
     await expect(page.locator("#education")).toBeInViewport({ ratio: 0.1 });
   });
 
@@ -104,7 +151,7 @@ test.describe("Navigation", () => {
         .poll(async () => (await nav.boundingBox())!.y)
         .toBeGreaterThanOrEqual(0);
       await expect(nav).toBeInViewport();
-      await expect(page.getByRole("button", { name: "AM", exact: true })).toBeInViewport();
+      await expect(page.getByRole("link", { name: "Abhishek Mathews, home" })).toBeInViewport();
     });
   }
 
@@ -125,8 +172,12 @@ test.describe("Navigation", () => {
     await page.getByRole("link", { name: "Experience", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Work experience" })).toBeInViewport();
     await expect(nav).toHaveAttribute("data-kept", "1");
-    // Back on the home page, the section under the reader is highlighted again.
-    await expect(page.getByRole("button", { name: "Experience" })).toHaveAttribute("aria-current", "true");
+    // Back on the home page, the section under the reader is highlighted again,
+    // and nothing is highlighted once the reader is above the first section.
+    const experience = page.getByRole("link", { name: "Experience", exact: true });
+    await expect(experience).toHaveAttribute("aria-current", "location");
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(experience).not.toHaveAttribute("aria-current", "location");
   });
 
   test("a page change never leaves a filter or transform on the page wrapper", async ({ page }) => {

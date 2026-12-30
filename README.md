@@ -27,6 +27,9 @@ are self-hosted from `public/fonts`, so the site makes no third-party requests.
   respects `prefers-reduced-motion`. The navbar and the terminal are mounted
   once for the whole site, so moving between pages only fades the content
   under the navbar, and the terminal never comes back once opened.
+- **One navbar everywhere.** The same five items sit in the same places on
+  every page, with one highlight that slides to the current section or page.
+  The logo goes home, and the terminal button works from any page.
 - **Link previews and search.** Every page has a canonical URL and Open Graph
   and Twitter tags, so a pasted link shows a title, description and image
   (`public/og.jpg`). The build also writes `sitemap.xml` and `robots.txt`.
@@ -112,6 +115,7 @@ app/
   page.tsx              Home page
   template.tsx          Page transition (content only)
   sitemap.ts  robots.ts Written to sitemap.xml and robots.txt at build time
+  not-found.tsx         404 page
   projects/page.tsx     /projects
   hobbies/page.tsx      /hobbies
   globals.css           Design tokens (CSS variables), fonts, base styles
@@ -119,11 +123,12 @@ components/
   SiteGate.tsx          Locks the home page behind the terminal; wraps every
                         page from the layout so it remembers being opened
   Terminal.tsx          The terminal intro and its commands
-  Navbar.tsx            Section links, page tabs, terminal button, mobile menu
+  Navbar.tsx            Logo, the five nav items, terminal button, mobile menu;
+                        identical on every page
   Hero.tsx  Highlights.tsx  Experience.tsx  Skills.tsx  Education.tsx
   OffTheClock.tsx  Footer.tsx  Projects.tsx  Hobbies.tsx
   SectionHeader.tsx  SystemBackdrop.tsx  BackToTop.tsx  ThemeProvider.tsx
-  MotionProvider.tsx  hud.tsx
+  MotionProvider.tsx
 lib/
   profile.ts            Resume URL, contacts, experience, skills, education
   projects.ts           Side projects
@@ -156,7 +161,8 @@ it, so the two never disagree.
   has the role, tagline and domain drawn into it, so after changing any of
   those (or the photo), update `scripts/og-image.mjs` and run `npm run og`.
 - **Highlights:** the `outcomes` array in `components/Highlights.tsx`.
-- **Navigation:** `sectionLinks` and `pageLinks` in `components/Navbar.tsx`.
+- **Navigation:** `navItems` in `components/Navbar.tsx`. An item with a
+  `section` is a section of the home page; one without is a page of its own.
   A new page should also be added to `PAGES` and `COMMANDS` in
   `components/Terminal.tsx`, so the terminal can open it. A page
   does not render the navbar itself (the layout does); give it its metadata

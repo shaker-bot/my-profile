@@ -70,7 +70,7 @@ describe("Hobbies – detail view", () => {
     fireEvent.click(screen.getByRole("button", { name: /Video Games/i }));
     // breadcrumb and back button should appear
     expect(screen.getByRole("button", { name: /Back to all hobbies/i })).toBeInTheDocument();
-    expect(screen.getByText("All Hobbies")).toBeInTheDocument();
+    expect(screen.getByText("All hobbies")).toBeInTheDocument();
     // hobby name appears as breadcrumb segment and as detail heading
     expect(screen.getAllByText("Video Games").length).toBeGreaterThanOrEqual(1);
   });
@@ -112,7 +112,7 @@ describe("Hobbies – detail view", () => {
     // Grid should be restored
     expect(screen.getByText("Video Games")).toBeInTheDocument();
     expect(screen.getByText("TV Shows")).toBeInTheDocument();
-    expect(screen.queryByText("All Hobbies")).not.toBeInTheDocument();
+    expect(screen.queryByText("All hobbies")).not.toBeInTheDocument();
   });
 
   it("shows numbered rows in the detail item list", () => {

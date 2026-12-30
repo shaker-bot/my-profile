@@ -85,8 +85,8 @@ export default function RootLayout({
             <SiteGate>
               <Navbar />
               {children}
+              <BackToTop />
             </SiteGate>
-            <BackToTop />
           </MotionProvider>
         </ThemeProvider>
       </body>

@@ -24,13 +24,13 @@ type Gate = {
   locked: boolean;
   /** Unlock the site, optionally scrolling to a section id or going to a page path. */
   unlock: (target?: string) => void;
-  /** Bring the terminal back. */
+  /** Bring the terminal back. From another page this goes home first. */
   relock: () => void;
 };
 
 const GateContext = createContext<Gate | null>(null);
 
-/** Null outside the home page, where the gate never shows. */
+/** Null only when there is no gate around the caller at all. */
 export function useGate() {
   return useContext(GateContext);
 }
@@ -93,9 +93,11 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
       /* ignore */
     }
     delete document.documentElement.dataset.unlocked;
-    window.scrollTo({ top: 0 });
     setLocked(true);
-  }, []);
+    // The terminal only ever covers the home page.
+    if (isHome) window.scrollTo({ top: 0 });
+    else router.push("/");
+  }, [isHome, router]);
 
   const afterExit = () => {
     const id = pendingTarget.current;
@@ -124,7 +126,7 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => unlock()}
-                className="absolute top-4 right-4 sm:top-6 sm:right-6 px-3 py-2 rounded-full text-[0.875rem] text-[color:var(--muted-2)] hover:text-[color:var(--foreground)] transition-colors"
+                className="absolute top-4 right-4 sm:top-6 sm:right-6 px-3 py-2 rounded-full text-[0.875rem] text-[color:var(--muted)] hover:text-[color:var(--foreground)] transition-colors"
               >
                 Skip intro
               </button>
@@ -143,7 +145,7 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <GateContext.Provider value={isHome ? { locked, unlock, relock } : null}>
+    <GateContext.Provider value={{ locked, unlock, relock }}>
       {/* Hidden only once the terminal is mounted, so the server-rendered
           page stays readable when scripts never run. */}
       <div ref={siteRef} aria-hidden={(portal !== null && gated) || undefined}>

@@ -10,7 +10,7 @@ test.describe("Hobbies page", () => {
   });
 
   test("navbar renders on hobbies page", async ({ page }) => {
-    await expect(page.getByRole("button", { name: "AM", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Abhishek Mathews, home" })).toBeVisible();
   });
 
   test("navbar Hobbies link is highlighted as active", async ({ page }) => {

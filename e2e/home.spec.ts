@@ -8,10 +8,10 @@ test.describe("Home page (unlocked)", () => {
 
   // --- Navbar ---
   test("navbar renders the AM monogram and section links", async ({ page }) => {
-    await expect(page.getByRole("button", { name: "AM", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Experience" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Skills" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Education" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Abhishek Mathews, home" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Experience", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Skills", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Education", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Hobbies", exact: true })).toBeVisible();
   });
 

@@ -2,9 +2,10 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import Navbar from "@/components/Navbar";
 import SiteGate from "@/components/SiteGate";
 
+const mockPush = jest.fn();
 jest.mock("next/navigation", () => ({
   usePathname: jest.fn(() => "/"),
-  useRouter: () => ({ push: jest.fn() }),
+  useRouter: () => ({ push: mockPush }),
 }));
 
 jest.mock("next/link", () => ({
@@ -27,16 +28,16 @@ const { usePathname } = require("next/navigation");
 describe("Navbar – home page (/)", () => {
   beforeEach(() => usePathname.mockReturnValue("/"));
 
-  it("renders the AM monogram", () => {
+  it("renders the logo as a link to the home page", () => {
     render(<Navbar />);
-    expect(screen.getByRole("button", { name: "AM" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Abhishek Mathews, home" })).toHaveAttribute("href", "/");
   });
 
-  it("renders section navigation buttons", () => {
+  it("renders the section links", () => {
     render(<Navbar />);
-    expect(screen.getAllByRole("button", { name: "Experience" }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("button", { name: "Skills" }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("button", { name: "Education" }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: "Experience" })).toHaveAttribute("href", "/#experience");
+    expect(screen.getByRole("link", { name: "Skills" })).toHaveAttribute("href", "/#skills");
+    expect(screen.getByRole("link", { name: "Education" })).toHaveAttribute("href", "/#education");
   });
 
   it("renders the Hobbies page link", () => {
@@ -56,16 +57,61 @@ describe("Navbar – home page (/)", () => {
     expect(screen.getByRole("link", { name: "Hobbies" })).not.toHaveAttribute("aria-current");
   });
 
-  it("scrolls to top when AM is clicked", () => {
+  it("scrolls to the top, without leaving, when the logo is clicked", () => {
     render(<Navbar />);
-    fireEvent.click(screen.getByRole("button", { name: "AM" }));
+    const logo = screen.getByRole("link", { name: "Abhishek Mathews, home" });
+    const notPrevented = fireEvent.click(logo);
     expect(window.scrollTo).toHaveBeenCalled();
+    expect(notPrevented).toBe(false);
   });
 
-  it("scrolls to the experience section when Experience is clicked", () => {
+  it("scrolls to the experience section, without leaving, when Experience is clicked", () => {
     render(<><Navbar /><section id="experience" /></>);
-    fireEvent.click(screen.getAllByRole("button", { name: "Experience" })[0]);
+    const notPrevented = fireEvent.click(screen.getByRole("link", { name: "Experience" }));
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    expect(notPrevented).toBe(false);
+  });
+
+  it("highlights the section under the reader and drops it when the reader leaves", () => {
+    const callbacks = new Map<Element, (entries: { isIntersecting: boolean }[]) => void>();
+    (global as any).IntersectionObserver = jest.fn().mockImplementation((cb) => ({
+      observe: (el: Element) => callbacks.set(el, cb),
+      unobserve: jest.fn(),
+      disconnect: jest.fn(),
+    }));
+    render(<><Navbar /><section id="experience" /><section id="skills" /></>);
+    const fire = (id: string, isIntersecting: boolean) =>
+      act(() => callbacks.get(document.getElementById(id)!)!([{ isIntersecting }]));
+
+    fire("experience", true);
+    expect(screen.getByRole("link", { name: "Experience" })).toHaveAttribute("aria-current", "location");
+
+    // Moving on to the next section hands the highlight over.
+    fire("skills", true);
+    fire("experience", false);
+    expect(screen.getByRole("link", { name: "Experience" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Skills" })).toHaveAttribute("aria-current", "location");
+
+    // Scrolling out of every section leaves nothing highlighted.
+    fire("skills", false);
+    expect(screen.getByRole("link", { name: "Skills" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("lists the same five items in the same order on every page", () => {
+    const labels = () =>
+      screen.getAllByRole("link").filter((a) => a.closest("ul")).map((a) => a.textContent);
+    const expected = ["Experience", "Skills", "Education", "Projects", "Hobbies"];
+
+    const { unmount } = render(<Navbar />);
+    expect(labels()).toEqual(expected);
+    unmount();
+
+    for (const path of ["/projects", "/hobbies"]) {
+      usePathname.mockReturnValue(path);
+      const view = render(<Navbar />);
+      expect(labels()).toEqual(expected);
+      view.unmount();
+    }
   });
 
   it("turns into a glass bar after scrolling", () => {
@@ -107,9 +153,16 @@ describe("Navbar – home page (/)", () => {
 describe("Navbar – hobbies page (/hobbies)", () => {
   beforeEach(() => usePathname.mockReturnValue("/hobbies"));
 
-  it("has no terminal button, since the terminal belongs to the home page", () => {
+  it("keeps the terminal button, which goes home to open the terminal", () => {
     render(<SiteGate><Navbar /></SiteGate>);
-    expect(screen.queryByRole("button", { name: "Open the terminal" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open the terminal" }));
+    expect(mockPush).toHaveBeenCalledWith("/");
+  });
+
+  it("lets the logo and section links navigate home instead of scrolling", () => {
+    render(<Navbar />);
+    expect(fireEvent.click(screen.getByRole("link", { name: "Abhishek Mathews, home" }))).toBe(true);
+    expect(fireEvent.click(screen.getByRole("link", { name: "Experience" }))).toBe(true);
   });
 
   it("renders section links pointing to home page sections", () => {
