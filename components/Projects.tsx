@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import Link from "next/link";
 import { projects, type Project } from "@/lib/projects";
+import { caseStudyPath, hasCaseStudy } from "@/lib/caseStudies";
 
 /*
   /projects — side projects, one row each: screenshot in a glass frame,
@@ -19,12 +21,13 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
 
   return (
     <motion.article
+      id={project.slug}
       aria-labelledby={headingId}
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.7, ease: EASE }}
-      className="grid grid-cols-12 gap-x-0 md:gap-x-10 gap-y-10 items-start py-14 sm:py-20 border-t border-[color:var(--rule)]"
+      className="grid grid-cols-12 gap-x-0 md:gap-x-10 gap-y-10 items-start py-14 sm:py-20 border-t border-[color:var(--rule)] scroll-mt-16"
     >
       {/* Screenshot */}
       <figure className={`col-span-12 lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>
@@ -109,6 +112,13 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
               <ArrowUpRight className="h-4 w-4 inline-shift" aria-hidden="true" />
               <span className="sr-only">(opens in a new tab)</span>
             </a>
+          )}
+          {hasCaseStudy(project.slug) && (
+            <Link href={caseStudyPath(project.slug)} className="group btn btn-ghost">
+              Read the case study
+              <span className="sr-only">for {project.name}</span>
+              <ArrowRight className="h-4 w-4 inline-shift" aria-hidden="true" />
+            </Link>
           )}
           <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
             <Github className="h-4 w-4" aria-hidden="true" />

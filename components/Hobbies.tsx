@@ -4,8 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Music, Code, Gamepad2, Tv, ArrowLeft } from "lucide-react";
-import { Corners, RegMark } from "./hud";
-import { hobbies as baseHobbies, type Hobby as BaseHobby } from "@/lib/hobbies";
+import { hobbies as baseHobbies, isPlaceholder, type Hobby as BaseHobby } from "@/lib/hobbies";
 
 const ICONS: Record<string, React.ElementType> = {
   "Video Games": Gamepad2,
@@ -17,10 +16,16 @@ const ICONS: Record<string, React.ElementType> = {
 
 type Hobby = BaseHobby & { icon: React.ElementType };
 
-const hobbies: Hobby[] = baseHobbies.map((h) => ({ ...h, icon: ICONS[h.title] ?? Code }));
+/* Placeholder entries never reach the page; a hobby left with no
+   entries shows as a plain card with nothing to open. */
+const hobbies: Hobby[] = baseHobbies.map((h) => ({
+  ...h,
+  items: h.items.filter((i) => !isPlaceholder(i)),
+  icon: ICONS[h.title] ?? Code,
+}));
 
 /* Status semantics for tag chips: running / done / queued. */
-const LIVE_TAGS = ["Playing", "Watching", "Reading", "On Repeat", "Active"];
+const LIVE_TAGS = ["Playing", "Watching", "Reading", "On Repeat", "Active", "Live"];
 const DONE_TAGS = ["Completed", "Shipped", "Favorite"];
 
 function tagStyle(tag: string): React.CSSProperties {
@@ -71,26 +76,26 @@ export default function Hobbies() {
   return (
     <section
       aria-labelledby="hobbies-heading"
-      className="relative min-h-screen px-5 sm:px-6 md:px-10 pt-24 sm:pt-28 md:pt-32 pb-20 sm:pb-24"
+      className="relative min-h-screen px-5 sm:px-6 md:px-10 pt-32 sm:pt-36 md:pt-44 pb-16 sm:pb-24"
     >
       <div className="max-w-6xl mx-auto">
         {/* ── Page head ── */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.05, ease: [0.2, 0.7, 0.2, 1] }}
+          transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }}
           className="grid grid-cols-12 gap-x-0 md:gap-x-8 gap-y-5 mb-12 sm:mb-16 items-end"
         >
-          <div className="col-span-12 md:col-span-8">
+          <div className="col-span-12 md:col-span-7">
             <h1
               id="hobbies-heading"
-              className="type-display text-[2.5rem] min-[420px]:text-[3.25rem] sm:text-6xl md:text-7xl text-[color:var(--foreground)]"
+              className="type-display text-[2.75rem] min-[420px]:text-[3rem] sm:text-[4.5rem] md:text-[5.5rem] text-[color:var(--foreground)]"
             >
               Beyond the Code
             </h1>
           </div>
-          <div className="col-span-12 md:col-span-4">
-            <p className="text-[0.95rem] leading-relaxed text-[color:var(--muted)] md:text-right max-w-sm md:ml-auto text-pretty">
+          <div className="col-span-12 md:col-span-5">
+            <p className="text-[1.0625rem] leading-relaxed text-[color:var(--muted)] max-w-md md:ml-auto text-pretty">
               A few things I enjoy when I&apos;m not in front of a terminal.
             </p>
           </div>
@@ -114,8 +119,27 @@ export default function Hobbies() {
                   animate="show"
                   className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
                 >
-                  {hobbies.map((hobby, index) => {
+                  {hobbies.map((hobby) => {
                     const Icon = hobby.icon;
+                    if (hobby.items.length === 0) {
+                      return (
+                        <motion.div
+                          key={hobby.title}
+                          variants={listItem}
+                          className="hud-panel relative flex flex-col p-6 sm:p-7"
+                        >
+                          <div className="flex items-center mb-8">
+                            <Icon className="w-4 h-4 text-[color:var(--muted)]" aria-hidden="true" />
+                          </div>
+                          <h3 className="type-title text-2xl sm:text-[1.75rem] text-[color:var(--foreground)] mb-3">
+                            {hobby.title}
+                          </h3>
+                          <p className="text-[0.92rem] leading-relaxed text-[color:var(--muted)] max-w-sm text-pretty">
+                            {hobby.description}
+                          </p>
+                        </motion.div>
+                      );
+                    }
                     return (
                       <motion.button
                         key={hobby.title}
@@ -124,8 +148,6 @@ export default function Hobbies() {
                         aria-label={`Read more about ${hobby.title}`}
                         className="hud-panel armable group relative flex flex-col text-left p-6 sm:p-7 min-h-[44px]"
                       >
-                        <Corners />
-
                         <div className="flex items-center mb-8">
                           <Icon
                             className="w-4 h-4 text-[color:var(--muted)] transition-colors group-hover:text-[color:var(--accent)]"
@@ -142,7 +164,7 @@ export default function Hobbies() {
                         </p>
 
                         <p className="meta mt-auto flex items-center gap-2 transition-colors group-hover:text-[color:var(--accent)]">
-                          Read More
+                          Read more
                           <span className="inline-shift" aria-hidden="true">→</span>
                         </p>
                       </motion.button>
@@ -175,11 +197,10 @@ export default function Hobbies() {
                   <button
                     onClick={goBack}
                     aria-label="Back to all hobbies"
-                    className="group inline-flex items-center gap-2 px-3 py-1.5 min-h-[36px] meta text-[color:var(--foreground)] hover:text-[color:var(--accent)] hover:border-[color:var(--accent)] transition-colors"
-                    style={{ border: "1px solid var(--rule)" }}
+                    className="group inline-flex items-center gap-2 rounded-full border border-[color:var(--border)] bg-white/[0.02] px-4 py-2 min-h-[40px] text-[0.9375rem] text-[color:var(--foreground)] hover:border-white/30 hover:bg-white/[0.05] transition-colors"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
-                    All Hobbies
+                    <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
+                    All hobbies
                   </button>
                   <span className="meta" aria-hidden="true">/</span>
                   <span className="meta text-[color:var(--foreground)]">
@@ -193,16 +214,13 @@ export default function Hobbies() {
                   style={{ borderBottom: "1px solid var(--rule)" }}
                 >
                   <div className="col-span-12 md:col-span-8">
-                    <div className="flex items-center gap-3 mb-3">
-                      <selected.icon className="w-4 h-4 text-[color:var(--muted)]" aria-hidden="true" />
-                      <span className="meta">Log Entry</span>
-                    </div>
+                    <selected.icon className="w-5 h-5 mb-4 text-[color:var(--muted)]" aria-hidden="true" />
                     <h2 className="type-display text-[2.25rem] sm:text-5xl md:text-6xl text-[color:var(--foreground)]">
                       {selected.title}
                     </h2>
                   </div>
                   <div className="col-span-12 md:col-span-4">
-                    <p className="text-[0.95rem] leading-relaxed text-[color:var(--muted)] md:text-right max-w-sm md:ml-auto text-pretty">
+                    <p className="text-[1.0625rem] leading-relaxed text-[color:var(--muted)] max-w-sm md:ml-auto text-pretty">
                       {selected.description}
                     </p>
                   </div>
@@ -229,14 +247,14 @@ export default function Hobbies() {
                           {hobbyItem.title}
                         </p>
                         {hobbyItem.subtitle && (
-                          <p className="mono text-xs text-[color:var(--muted)] mt-0.5">
+                          <p className="text-[0.9375rem] text-[color:var(--muted)] mt-0.5">
                             {hobbyItem.subtitle}
                           </p>
                         )}
                       </div>
                       {hobbyItem.tag && (
                         <span
-                          className="chip whitespace-nowrap uppercase tracking-[0.08em]"
+                          className="chip whitespace-nowrap"
                           style={tagStyle(hobbyItem.tag)}
                         >
                           {hobbyItem.tag}

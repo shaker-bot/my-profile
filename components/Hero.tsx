@@ -91,7 +91,7 @@ export default function Hero() {
             <div className="glass portrait-frame relative aspect-[4/5] overflow-hidden rounded-[28px] p-2">
               <div className="relative h-full w-full overflow-hidden rounded-[22px]">
                 <Image
-                  src="/IMG-1327.jpg"
+                  src="/portrait.webp"
                   alt="Abhishek Mathews"
                   fill
                   sizes="(max-width: 1024px) 70vw, 34vw"

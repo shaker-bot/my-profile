@@ -1,9 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import Home from "@/app/page";
+import Navbar from "@/components/Navbar";
+import SiteGate from "@/components/SiteGate";
 
 jest.mock("next/navigation", () => ({
   usePathname: jest.fn(() => "/"),
+  useRouter: () => ({ push: jest.fn() }),
 }));
+
+/* The home page inside the same shell the root layout gives it. */
+const renderSite = () =>
+  render(
+    <SiteGate>
+      <Navbar />
+      <Home />
+    </SiteGate>
+  );
 
 jest.mock("next/link", () => ({
   __esModule: true,
@@ -30,7 +42,6 @@ jest.mock("framer-motion", () => require("@/test-utils/motionMock"));
 jest.mock("next/image", () => ({
   __esModule: true,
   default: ({ priority, fill, ...props }: Record<string, unknown>) => {
-    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
     return <img {...props} />;
   },
 }));
@@ -39,7 +50,7 @@ describe("Home Page", () => {
   beforeEach(() => {
     sessionStorage.clear();
     document.documentElement.dataset.unlocked = "1";
-    render(<Home />);
+    renderSite();
   });
 
   afterEach(() => {
@@ -54,6 +65,7 @@ describe("Home Page", () => {
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual([
       "What the work changed",
+      "Side projects",
       "Work experience",
       "Skills & expertise",
       "Education",
@@ -68,7 +80,7 @@ describe("Home Page before unlocking", () => {
   it("shows the terminal first", () => {
     sessionStorage.clear();
     delete document.documentElement.dataset.unlocked;
-    render(<Home />);
+    renderSite();
     expect(screen.getByText("Hello, I'm Abhishek Mathews.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
   });

@@ -3,6 +3,23 @@ import SiteGate from "@/components/SiteGate";
 
 jest.mock("framer-motion", () => require("@/test-utils/motionMock"));
 
+const mockPush = jest.fn();
+jest.mock("next/navigation", () => ({
+  usePathname: jest.fn(() => "/"),
+  useRouter: () => ({ push: mockPush }),
+}));
+
+const { usePathname } = require("next/navigation");
+
+// A new element each time, so a rerender is never skipped as unchanged.
+const gatedSite = () => (
+  <SiteGate>
+    <main>
+      <h2>Site content</h2>
+    </main>
+  </SiteGate>
+);
+
 function renderGate() {
   return render(
     <SiteGate>
@@ -24,6 +41,8 @@ describe("SiteGate terminal", () => {
     jest.useFakeTimers();
     sessionStorage.clear();
     delete document.documentElement.dataset.unlocked;
+    usePathname.mockReturnValue("/");
+    mockPush.mockClear();
   });
   afterEach(() => jest.useRealTimers());
 
@@ -126,5 +145,91 @@ describe("SiteGate terminal", () => {
     document.documentElement.dataset.unlocked = "1";
     renderGate();
     expect(screen.getByRole("heading", { name: "Site content" })).toBeInTheDocument();
+  });
+
+  it("makes the site inert only while the terminal is in the way", () => {
+    const site = () => screen.getByText("Site content").closest("main")!.parentElement as HTMLElement & { inert?: boolean };
+
+    renderGate();
+    expect(site().inert).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Skip intro" }));
+    act(() => jest.runAllTimers());
+    expect(site().inert).toBe(false);
+  });
+
+  it("never makes an already unlocked site inert", () => {
+    document.documentElement.dataset.unlocked = "1";
+    const inertValues: boolean[] = [];
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "inert");
+    Object.defineProperty(HTMLElement.prototype, "inert", {
+      configurable: true,
+      set(value: boolean) {
+        inertValues.push(value);
+      },
+      get() {
+        return inertValues[inertValues.length - 1] ?? false;
+      },
+    });
+    try {
+      renderGate();
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, "inert", original);
+      else delete (HTMLElement.prototype as { inert?: boolean }).inert;
+    }
+    expect(inertValues.length).toBeGreaterThan(0);
+    expect(inertValues).not.toContain(true);
+  });
+
+  it("goes to another page from the terminal without reloading the site", () => {
+    renderGate();
+    typeCommand("open projects");
+    act(() => jest.runAllTimers());
+    expect(mockPush).toHaveBeenCalledWith("/projects");
+    expect(sessionStorage.getItem("am-unlocked")).toBe("1");
+    expect(screen.queryByLabelText(/type a command/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("SiteGate across pages", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    sessionStorage.clear();
+    delete document.documentElement.dataset.unlocked;
+    usePathname.mockReturnValue("/");
+  });
+  afterEach(() => jest.useRealTimers());
+
+  const goTo = (rerender: (ui: React.ReactElement) => void, path: string) => {
+    usePathname.mockReturnValue(path);
+    rerender(gatedSite());
+  };
+
+  it("does not bring the terminal back after a visit to another page", () => {
+    const { rerender } = render(gatedSite());
+    fireEvent.click(screen.getByRole("button", { name: "Skip intro" }));
+    act(() => jest.runAllTimers());
+
+    goTo(rerender, "/projects");
+    goTo(rerender, "/");
+
+    expect(screen.queryByText("Hello, I'm Abhishek Mathews.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Skip intro" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Site content" })).toBeInTheDocument();
+  });
+
+  it("never covers a page other than the home page", () => {
+    usePathname.mockReturnValue("/hobbies");
+    render(gatedSite());
+    expect(screen.queryByRole("button", { name: "Skip intro" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Site content" })).toBeInTheDocument();
+  });
+
+  it("still greets a visitor who reaches the home page from another page first", () => {
+    usePathname.mockReturnValue("/hobbies");
+    const { rerender } = render(gatedSite());
+    goTo(rerender, "/");
+    expect(screen.getByRole("button", { name: "Skip intro" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Site content" })).not.toBeInTheDocument();
   });
 });

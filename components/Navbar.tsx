@@ -7,18 +7,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useGate } from "./SiteGate";
 
-/* In-page sections on the home page. */
-const sectionLinks = [
-  { label: "Experience", href: "#experience" },
-  { label: "Skills", href: "#skills" },
-  { label: "Education", href: "#education" },
-];
+/*
+  One navbar for the whole site. It is mounted once, in the root
+  layout, and is the same on every page: the same items in the same
+  places, every one of them a link, and one highlight that slides to
+  whichever item the reader is on.
 
-/* Separate pages. Add new tabs (e.g. Projects) here. */
-const pageLinks = [
+  An item is either a section of the home page (`section` is its id) or
+  a page of its own. On the home page a section link scrolls to its
+  section; from any other page it goes home and lands on it.
+*/
+type NavItem = { label: string; href: string; section?: string };
+
+const navItems: NavItem[] = [
+  { label: "Experience", href: "/#experience", section: "experience" },
+  { label: "Skills", href: "/#skills", section: "skills" },
+  { label: "Education", href: "/#education", section: "education" },
   { label: "Projects", href: "/projects" },
   { label: "Hobbies", href: "/hobbies" },
 ];
+
+const sections = navItems.flatMap((item) => (item.section ? [item.section] : []));
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -36,15 +45,27 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The navbar outlives the page under it, so start over on each one.
   useEffect(() => {
-    if (!isHome) return;
+    setMenuOpen(false);
+  }, [pathname]);
+
+  // On the home page, follow the section that is under the reader. A
+  // section is dropped again when it leaves, so nothing stays lit above
+  // the first section or below the last.
+  useEffect(() => {
+    if (!isHome) {
+      setActiveSection("");
+      return;
+    }
     const observers: IntersectionObserver[] = [];
-    sectionLinks.forEach(({ href }) => {
-      const el = document.getElementById(href.slice(1));
+    sections.forEach((id) => {
+      const el = document.getElementById(id);
       if (!el) return;
       const obs = new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting) setActiveSection(href.slice(1));
+          if (entry.isIntersecting) setActiveSection(id);
+          else setActiveSection((current) => (current === id ? "" : current));
         },
         { rootMargin: "-40% 0px -55% 0px" }
       );
@@ -71,16 +92,28 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
-  const scrollTo = (href: string) => {
-    document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+  const isActive = (item: NavItem) =>
+    item.section
+      ? isHome && activeSection === item.section
+      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+  /* "page" for a page of its own, "location" for a place within one. */
+  const current = (item: NavItem) => (isActive(item) ? (item.section ? "location" : "page") : undefined);
+
+  // Already on the home page: scroll there instead of navigating to it.
+  const onItemClick = (e: React.MouseEvent, item: NavItem) => {
+    setMenuOpen(false);
+    if (!item.section || !isHome) return;
+    e.preventDefault();
+    document.getElementById(item.section)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const linkClass = (active: boolean) =>
-    `relative px-3.5 py-2 rounded-full text-[0.975rem] transition-colors ${
-      active
-        ? "text-[color:var(--foreground)] bg-white/[0.07]"
-        : "text-[color:var(--muted)] hover:text-[color:var(--foreground)]"
-    }`;
+  const onLogoClick = (e: React.MouseEvent) => {
+    setMenuOpen(false);
+    if (!isHome) return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <motion.nav
@@ -97,52 +130,55 @@ export default function Navbar() {
         Skip to content
       </a>
 
+      {/* Three columns, so the links sit in the same place whatever is
+          on either side of them. */}
       <div
-        className={`mx-auto max-w-6xl flex items-center justify-between gap-3 rounded-full pl-2 pr-2 py-1.5 transition-all duration-300 ${
+        className={`mx-auto max-w-6xl grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-full pl-2 pr-2 py-1.5 transition-all duration-300 ${
           scrolled || menuOpen ? "glass" : "border border-transparent"
         }`}
       >
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          aria-label="AM"
-          className="flex items-center gap-3 rounded-full pl-1 pr-3 py-1"
+        <Link
+          href="/"
+          onClick={onLogoClick}
+          aria-label="Abhishek Mathews, home"
+          className="justify-self-start flex items-center gap-3 rounded-full pl-1 pr-3 py-1"
         >
           <Monogram />
           <span className="hidden sm:inline text-[0.975rem] font-medium">Abhishek Mathews</span>
-        </button>
+        </Link>
 
         {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-1">
-          {sectionLinks.map((link) =>
-            isHome ? (
-              <button
-                key={link.href}
-                onClick={() => scrollTo(link.href)}
-                aria-current={activeSection === link.href.slice(1) ? "true" : undefined}
-                className={linkClass(activeSection === link.href.slice(1))}
-              >
-                {link.label}
-              </button>
-            ) : (
-              <Link key={link.href} href={`/${link.href}`} className={linkClass(false)}>
-                {link.label}
-              </Link>
-            )
-          )}
-          <span className="mx-1.5 h-4 w-px bg-[color:var(--rule)]" aria-hidden="true" />
-          {pageLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={pathname === link.href ? "page" : undefined}
-              className={linkClass(pathname === link.href)}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
+        <ul className="hidden md:flex items-center gap-1">
+          {navItems.map((item) => {
+            const active = isActive(item);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={(e) => onItemClick(e, item)}
+                  aria-current={current(item)}
+                  className={`relative block px-3.5 py-2 rounded-full text-[0.975rem] transition-colors ${
+                    active
+                      ? "text-[color:var(--foreground)]"
+                      : "text-[color:var(--muted)] hover:text-[color:var(--foreground)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="nav-highlight"
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-white/[0.07]"
+                      transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                    />
+                  )}
+                  <span className="relative">{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
 
-        <div className="flex items-center gap-1">
+        <div className="justify-self-end flex items-center gap-1">
           {gate && (
             <button
               onClick={gate.relock}
@@ -177,42 +213,28 @@ export default function Navbar() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
             className="md:hidden glass mt-2 mx-auto max-w-6xl rounded-3xl p-3"
+            // Nearly solid, so headings on the page do not smear through
+            // the glass behind the menu's own text.
+            style={{ background: "rgba(18, 20, 25, 0.94)" }}
           >
             <ul className="flex flex-col">
-              {sectionLinks.map((link) => (
-                <li key={link.href}>
-                  {isHome ? (
-                    <button
-                      onClick={() => {
-                        scrollTo(link.href);
-                        setMenuOpen(false);
-                      }}
-                      className="w-full text-left px-4 py-3.5 rounded-2xl text-xl type-title hover:bg-white/[0.05]"
-                    >
-                      {link.label}
-                    </button>
-                  ) : (
+              {navItems.map((item) => {
+                const active = isActive(item);
+                return (
+                  <li key={item.href}>
                     <Link
-                      href={`/${link.href}`}
-                      onClick={() => setMenuOpen(false)}
-                      className="block px-4 py-3.5 rounded-2xl text-xl type-title hover:bg-white/[0.05]"
+                      href={item.href}
+                      onClick={(e) => onItemClick(e, item)}
+                      aria-current={current(item)}
+                      className={`block px-4 py-3.5 rounded-2xl text-xl type-title hover:bg-white/[0.05] ${
+                        active ? "bg-white/[0.07]" : ""
+                      }`}
                     >
-                      {link.label}
+                      {item.label}
                     </Link>
-                  )}
-                </li>
-              ))}
-              {pageLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="block px-4 py-3.5 rounded-2xl text-xl type-title hover:bg-white/[0.05]"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           </motion.div>
         )}

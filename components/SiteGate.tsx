@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Terminal from "./Terminal";
 
@@ -10,6 +11,11 @@ import Terminal from "./Terminal";
   the skip control) unlocks the site for the rest of the browser session.
   The page is rendered underneath the whole time, so it stays crawlable;
   while locked it is inert and hidden from assistive tech.
+
+  The gate is mounted once, in the root layout, around the navbar and
+  every page. That is what lets it remember being opened: going to
+  Projects or Hobbies and back does not rebuild it, so the terminal
+  does not return. It only ever covers the home page.
 */
 
 export const UNLOCK_KEY = "am-unlocked";
@@ -18,13 +24,13 @@ type Gate = {
   locked: boolean;
   /** Unlock the site, optionally scrolling to a section id or going to a page path. */
   unlock: (target?: string) => void;
-  /** Bring the terminal back. */
+  /** Bring the terminal back. From another page this goes home first. */
   relock: () => void;
 };
 
 const GateContext = createContext<Gate | null>(null);
 
-/** Null outside the home page, where there is no gate. */
+/** Null only when there is no gate around the caller at all. */
 export function useGate() {
   return useContext(GateContext);
 }
@@ -33,14 +39,20 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
   const [locked, setLocked] = useState(true);
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   const reduceMotion = useReducedMotion();
+  const router = useRouter();
+  const isHome = usePathname() === "/";
+  // Whether the terminal is in the way right now.
+  const gated = isHome && locked;
   const pendingTarget = useRef<string | undefined>(undefined);
   const siteRef = useRef<HTMLDivElement>(null);
 
-  // `inert` keeps keyboard focus inside the terminal while locked.
+  // `inert` keeps keyboard focus inside the terminal while locked. A
+  // session that is already unlocked starts with `locked` still true for
+  // one render, so check the flag too rather than deaden the page briefly.
   useEffect(() => {
     const el = siteRef.current as (HTMLDivElement & { inert?: boolean }) | null;
-    if (el) el.inert = locked;
-  }, [locked]);
+    if (el) el.inert = gated && document.documentElement.dataset.unlocked !== "1";
+  }, [gated]);
 
   // Restore the session's choice. The inline script in layout.tsx already
   // hid the gate before paint, so this only syncs React state.
@@ -51,13 +63,13 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (locked) {
+    if (gated) {
       root.style.overflow = "hidden";
       return () => {
         root.style.overflow = "";
       };
     }
-  }, [locked]);
+  }, [gated]);
 
   const unlock = useCallback((target?: string) => {
     try {
@@ -67,12 +79,12 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
     }
     // A page path ("/projects") leaves the home page entirely.
     if (target?.startsWith("/")) {
-      window.location.assign(target);
-      return;
+      router.push(target);
+    } else {
+      pendingTarget.current = target;
     }
-    pendingTarget.current = target;
     setLocked(false);
-  }, []);
+  }, [router]);
 
   const relock = useCallback(() => {
     try {
@@ -81,9 +93,11 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
       /* ignore */
     }
     delete document.documentElement.dataset.unlocked;
-    window.scrollTo({ top: 0 });
     setLocked(true);
-  }, []);
+    // The terminal only ever covers the home page.
+    if (isHome) window.scrollTo({ top: 0 });
+    else router.push("/");
+  }, [isHome, router]);
 
   const afterExit = () => {
     const id = pendingTarget.current;
@@ -95,7 +109,7 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
 
   const overlay = (
       <AnimatePresence onExitComplete={afterExit}>
-          {locked && (
+          {gated && (
             <motion.div
               key="gate"
               className="site-gate fixed inset-0 z-[60] flex items-center justify-center px-4 sm:px-6 py-8"
@@ -112,7 +126,7 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => unlock()}
-                className="absolute top-4 right-4 sm:top-6 sm:right-6 px-3 py-2 rounded-full text-[0.875rem] text-[color:var(--muted-2)] hover:text-[color:var(--foreground)] transition-colors"
+                className="absolute top-4 right-4 sm:top-6 sm:right-6 px-3 py-2 rounded-full text-[0.875rem] text-[color:var(--muted)] hover:text-[color:var(--foreground)] transition-colors"
               >
                 Skip intro
               </button>
@@ -132,7 +146,9 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
 
   return (
     <GateContext.Provider value={{ locked, unlock, relock }}>
-      <div ref={siteRef} aria-hidden={locked || undefined}>
+      {/* Hidden only once the terminal is mounted, so the server-rendered
+          page stays readable when scripts never run. */}
+      <div ref={siteRef} aria-hidden={(portal !== null && gated) || undefined}>
         {children}
       </div>
 
