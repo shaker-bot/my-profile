@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Music, Code, Gamepad2, Tv, ArrowLeft } from "lucide-react";
 import { Corners, RegMark } from "./hud";
-import { hobbies as baseHobbies, type Hobby as BaseHobby } from "@/lib/hobbies";
+import { hobbies as baseHobbies, isPlaceholder, type Hobby as BaseHobby } from "@/lib/hobbies";
 
 const ICONS: Record<string, React.ElementType> = {
   "Video Games": Gamepad2,
@@ -17,10 +17,16 @@ const ICONS: Record<string, React.ElementType> = {
 
 type Hobby = BaseHobby & { icon: React.ElementType };
 
-const hobbies: Hobby[] = baseHobbies.map((h) => ({ ...h, icon: ICONS[h.title] ?? Code }));
+/* Placeholder entries never reach the page; a hobby left with no
+   entries shows as a plain card with nothing to open. */
+const hobbies: Hobby[] = baseHobbies.map((h) => ({
+  ...h,
+  items: h.items.filter((i) => !isPlaceholder(i)),
+  icon: ICONS[h.title] ?? Code,
+}));
 
 /* Status semantics for tag chips: running / done / queued. */
-const LIVE_TAGS = ["Playing", "Watching", "Reading", "On Repeat", "Active"];
+const LIVE_TAGS = ["Playing", "Watching", "Reading", "On Repeat", "Active", "Live"];
 const DONE_TAGS = ["Completed", "Shipped", "Favorite"];
 
 function tagStyle(tag: string): React.CSSProperties {
@@ -114,8 +120,27 @@ export default function Hobbies() {
                   animate="show"
                   className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
                 >
-                  {hobbies.map((hobby, index) => {
+                  {hobbies.map((hobby) => {
                     const Icon = hobby.icon;
+                    if (hobby.items.length === 0) {
+                      return (
+                        <motion.div
+                          key={hobby.title}
+                          variants={listItem}
+                          className="hud-panel relative flex flex-col p-6 sm:p-7"
+                        >
+                          <div className="flex items-center mb-8">
+                            <Icon className="w-4 h-4 text-[color:var(--muted)]" aria-hidden="true" />
+                          </div>
+                          <h3 className="type-title text-2xl sm:text-[1.75rem] text-[color:var(--foreground)] mb-3">
+                            {hobby.title}
+                          </h3>
+                          <p className="text-[0.92rem] leading-relaxed text-[color:var(--muted)] max-w-sm text-pretty">
+                            {hobby.description}
+                          </p>
+                        </motion.div>
+                      );
+                    }
                     return (
                       <motion.button
                         key={hobby.title}

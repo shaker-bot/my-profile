@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Navigation", () => {
   // Start past the terminal intro; it has its own spec.
@@ -87,4 +87,24 @@ test.describe("Navigation", () => {
       .toBeLessThan(50);
     await expect(btn).toBeHidden();
   });
+
+  for (const path of ["/", "/projects", "/hobbies"]) {
+    test(`navbar stays pinned to the top while ${path} scrolls`, async ({ page }) => {
+      await page.goto(path);
+      const nav = page.getByRole("navigation", { name: "Primary" });
+      await expect(nav).toBeVisible();
+
+      // Short pages need room to scroll, so the check means the same everywhere.
+      await page.addStyleTag({ content: "body { min-height: 300vh; }" });
+      await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(800);
+
+      // Fixed means it is still at the top of the viewport, not 900px above it.
+      await expect
+        .poll(async () => (await nav.boundingBox())!.y)
+        .toBeGreaterThanOrEqual(0);
+      await expect(nav).toBeInViewport();
+      await expect(page.getByRole("button", { name: "AM", exact: true })).toBeInViewport();
+    });
+  }
 });

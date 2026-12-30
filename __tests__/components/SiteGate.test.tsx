@@ -127,4 +127,38 @@ describe("SiteGate terminal", () => {
     renderGate();
     expect(screen.getByRole("heading", { name: "Site content" })).toBeInTheDocument();
   });
+
+  it("makes the site inert only while the terminal is in the way", () => {
+    const site = () => screen.getByText("Site content").closest("main")!.parentElement as HTMLElement & { inert?: boolean };
+
+    renderGate();
+    expect(site().inert).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Skip intro" }));
+    act(() => jest.runAllTimers());
+    expect(site().inert).toBe(false);
+  });
+
+  it("never makes an already unlocked site inert", () => {
+    document.documentElement.dataset.unlocked = "1";
+    const inertValues: boolean[] = [];
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "inert");
+    Object.defineProperty(HTMLElement.prototype, "inert", {
+      configurable: true,
+      set(value: boolean) {
+        inertValues.push(value);
+      },
+      get() {
+        return inertValues[inertValues.length - 1] ?? false;
+      },
+    });
+    try {
+      renderGate();
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, "inert", original);
+      else delete (HTMLElement.prototype as { inert?: boolean }).inert;
+    }
+    expect(inertValues.length).toBeGreaterThan(0);
+    expect(inertValues).not.toContain(true);
+  });
 });

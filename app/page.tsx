@@ -7,6 +7,14 @@ import Education from "@/components/Education";
 import OffTheClock from "@/components/OffTheClock";
 import Footer from "@/components/Footer";
 import SiteGate from "@/components/SiteGate";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: "Abhishek Mathews — Senior Software Engineer",
+  description:
+    "The portfolio & curriculum vitæ of Abhishek Mathews — a Senior Software Engineer building cloud platforms, developer tools, and full-stack systems that hold up at scale.",
+  path: "/",
+});
 
 export default function Home() {
   return (

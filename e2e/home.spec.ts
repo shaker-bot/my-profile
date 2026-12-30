@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Home page (unlocked)", () => {
   test.beforeEach(async ({ page }) => {
@@ -31,6 +31,28 @@ test.describe("Home page (unlocked)", () => {
     await expect(hero.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", /linkedin\.com/);
     await expect(hero.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", /github\.com/);
     await expect(hero.getByText("McLean, VA", { exact: true })).toBeVisible();
+  });
+
+  test("hero portrait is the small, metadata-free image", async ({ page }) => {
+    const portrait = page.getByRole("img", { name: "Abhishek Mathews" });
+    await expect(portrait).toHaveAttribute("src", "/portrait.webp");
+    const res = await page.request.get("/portrait.webp");
+    expect(res.ok()).toBe(true);
+    expect((await res.body()).length).toBeLessThan(300_000);
+  });
+
+  // --- Link previews ---
+  test("head carries the tags a pasted link needs for its preview", async ({ page }) => {
+    const content = (selector: string) => page.locator(selector).getAttribute("content");
+    expect(await content('meta[property="og:title"]')).toMatch(/Abhishek Mathews/);
+    expect(await content('meta[property="og:description"]')).toBeTruthy();
+    expect(await content('meta[property="og:url"]')).toBe("https://shakerbot.dev");
+    expect(await content('meta[property="og:image"]')).toBe("https://shakerbot.dev/og.jpg");
+    expect(await content('meta[property="og:image:width"]')).toBe("1200");
+    expect(await content('meta[property="og:image:height"]')).toBe("630");
+    expect(await content('meta[name="twitter:card"]')).toBe("summary_large_image");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://shakerbot.dev");
+    expect((await page.request.get("/og.jpg")).ok()).toBe(true);
   });
 
   // --- Experience ---

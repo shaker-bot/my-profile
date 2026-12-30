@@ -11,8 +11,8 @@ are self-hosted from `public/fonts`, so the site makes no third-party requests.
 
 - **Terminal intro.** The home page opens behind a small shell. Type `help` to
   see the commands, or `open` to unlock the site. The page is rendered
-  underneath the whole time, so it stays crawlable, and it stays unlocked for
-  the rest of the browser session. A small "Skip intro" link covers phones and
+  underneath the whole time, so it stays crawlable and readable with
+  JavaScript off, and it stays unlocked for the rest of the browser session. A small "Skip intro" link covers phones and
   screen readers, and the terminal button in the navbar brings the shell back.
 - **Home page.** Hero with photo, resume download and contact links; highlights
   (outcomes from my Capital One work); experience timeline with tenure worked
@@ -25,6 +25,9 @@ are self-hosted from `public/fonts`, so the site makes no third-party requests.
   the clock.
 - **Back-to-top** control, page transitions, and scroll reveals. All motion
   respects `prefers-reduced-motion`.
+- **Link previews and search.** Every page has a canonical URL and Open Graph
+  and Twitter tags, so a pasted link shows a title, description and image
+  (`public/og.jpg`). The build also writes `sitemap.xml` and `robots.txt`.
 
 ### Terminal commands
 
@@ -73,6 +76,7 @@ folder path, so edit `Set-Location` in them before use.
 | `npm run test:coverage` | Jest with a coverage report                   |
 | `npm run test:e2e`      | Run the Playwright end-to-end tests           |
 | `npm run test:e2e:ui`   | Playwright in UI mode                         |
+| `npm run og`            | Redraw the link-preview image, `public/og.jpg` |
 
 Because `next.config.ts` sets `output: 'export'`, `npm start` (`next start`)
 does not serve the build. To preview a production build, serve the `out/`
@@ -83,10 +87,12 @@ folder with any static server, for example `npx serve out`.
 - **Unit tests** live in `__tests__/` and use Jest with React Testing Library
   in jsdom. `test-utils/motionMock.tsx` stubs Framer Motion so components
   render without animation.
-- **End-to-end tests** live in `e2e/` (home, navigation, terminal, hobbies) and
-  use Playwright with Chromium. Playwright starts `npm run dev` itself, or
-  reuses one already running on port 3000. Most specs skip the terminal by
-  setting `sessionStorage["am-unlocked"] = "1"` before the page loads.
+- **End-to-end tests** live in `e2e/` (home, navigation, terminal, hobbies,
+  no-script) and use Playwright with Chromium. Playwright starts `npm run dev`
+  itself, or reuses one already running on port 3000. Most specs skip the
+  terminal by setting `sessionStorage["am-unlocked"] = "1"` before the page
+  loads. Specs import `test` from `e2e/fixtures.ts`, whose `page.goto` waits
+  until the page is interactive; `no-script.spec.ts` runs with JavaScript off.
 
 To use a Chromium that's already installed instead of downloading one, point
 Playwright at it:
@@ -102,6 +108,7 @@ app/
   layout.tsx            Root layout: metadata, font preloads, theme, backdrop
   page.tsx              Home page, wrapped in the terminal gate
   template.tsx          Page transition and site-wide reduced-motion config
+  sitemap.ts  robots.ts Written to sitemap.xml and robots.txt at build time
   projects/page.tsx     /projects
   hobbies/page.tsx      /hobbies
   globals.css           Design tokens (CSS variables), fonts, base styles
@@ -116,6 +123,9 @@ lib/
   profile.ts            Resume URL, contacts, experience, skills, education
   projects.ts           Side projects
   hobbies.ts            Hobbies
+  site.ts               Site URL and the metadata shared by every page
+scripts/
+  og-image.mjs          Draws public/og.jpg (`npm run og`)
 public/                 Photo, project screenshots, fonts, icons, manifest
 __tests__/              Jest unit tests
 e2e/                    Playwright tests
@@ -131,9 +141,15 @@ it, so the two never disagree.
   `period`.
 - **Side projects:** `lib/projects.ts`. Screenshots go in `public/projects/`.
 - **Hobbies:** `lib/hobbies.ts`. Items still titled with a placeholder (such as
-  "Book Title") are hidden from the terminal.
+  "Book Title") are hidden from the page and the terminal; a hobby with nothing
+  else shows as a plain card until you fill it in. The Side Projects list is
+  built from `lib/projects.ts`.
 - **Hero copy and photo:** `components/Hero.tsx`, photo at
-  `public/IMG-1327.jpg`.
+  `public/portrait.webp`. Export a new photo at about 1000 px wide with its
+  metadata removed: phone photos carry the place they were taken.
+- **Domain and link previews:** `SITE_URL` in `lib/site.ts`. The preview image
+  has the role, tagline and domain drawn into it, so after changing any of
+  those (or the photo), update `scripts/og-image.mjs` and run `npm run og`.
 - **Highlights:** the `outcomes` array in `components/Highlights.tsx`.
 - **Navigation:** `sectionLinks` and `pageLinks` in `components/Navbar.tsx`.
   A new page should also be added to `PAGES` and `COMMANDS` in

@@ -36,10 +36,12 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
   const pendingTarget = useRef<string | undefined>(undefined);
   const siteRef = useRef<HTMLDivElement>(null);
 
-  // `inert` keeps keyboard focus inside the terminal while locked.
+  // `inert` keeps keyboard focus inside the terminal while locked. A
+  // session that is already unlocked starts with `locked` still true for
+  // one render, so check the flag too rather than deaden the page briefly.
   useEffect(() => {
     const el = siteRef.current as (HTMLDivElement & { inert?: boolean }) | null;
-    if (el) el.inert = locked;
+    if (el) el.inert = locked && document.documentElement.dataset.unlocked !== "1";
   }, [locked]);
 
   // Restore the session's choice. The inline script in layout.tsx already
@@ -132,7 +134,9 @@ export default function SiteGate({ children }: { children: React.ReactNode }) {
 
   return (
     <GateContext.Provider value={{ locked, unlock, relock }}>
-      <div ref={siteRef} aria-hidden={locked || undefined}>
+      {/* Hidden only once the terminal is mounted, so the server-rendered
+          page stays readable when scripts never run. */}
+      <div ref={siteRef} aria-hidden={(portal !== null && locked) || undefined}>
         {children}
       </div>
 

@@ -1,8 +1,12 @@
 /*
   Hobbies shown on /hobbies and in the terminal intro. Entries whose
   titles are still placeholders ("Book Title", "Artist / Album") are
-  filtered out of the terminal by isPlaceholder.
+  templates to fill in: isPlaceholder keeps them off the page and out
+  of the terminal. The Side Projects list is built from lib/projects,
+  so it never falls behind the Projects page.
 */
+
+import { projects } from "./projects";
 
 export interface HobbyItem {
   title: string;
@@ -61,10 +65,11 @@ export const hobbies: Hobby[] = [
     title: "Side Projects",
     description:
       "Building things for fun — tools, experiments, and the occasional over-engineered solution to a simple problem.",
-    items: [
-      { title: "Dawa",   subtitle: "Expo · React Native · Vercel", tag: "Active" },
-      { title: "Mashle", subtitle: "Next.js · Postgres · Vercel",  tag: "Shipped" },
-    ],
+    items: projects.map((p) => ({
+      title: p.name,
+      subtitle: (p.toolGroups.find((g) => g.label === "Build")?.tools ?? []).slice(0, 3).join(" · "),
+      tag: p.status,
+    })),
   },
 ];
 
