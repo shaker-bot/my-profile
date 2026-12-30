@@ -36,8 +36,16 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The navbar outlives the page under it, so start over on each one.
   useEffect(() => {
-    if (!isHome) return;
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isHome) {
+      setActiveSection("");
+      return;
+    }
     const observers: IntersectionObserver[] = [];
     sectionLinks.forEach(({ href }) => {
       const el = document.getElementById(href.slice(1));

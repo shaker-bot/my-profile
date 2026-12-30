@@ -3,6 +3,9 @@ import "./globals.css";
 import ThemeProvider from "@/components/ThemeProvider";
 import SystemBackdrop from "@/components/SystemBackdrop";
 import BackToTop from "@/components/BackToTop";
+import MotionProvider from "@/components/MotionProvider";
+import Navbar from "@/components/Navbar";
+import SiteGate from "@/components/SiteGate";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -75,9 +78,16 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ThemeProvider>
-          <SystemBackdrop />
-          {children}
-          <BackToTop />
+          <MotionProvider>
+            <SystemBackdrop />
+            {/* The navbar and the terminal gate are mounted once here, so
+                they stay put while only the page below them changes. */}
+            <SiteGate>
+              <Navbar />
+              {children}
+            </SiteGate>
+            <BackToTop />
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>

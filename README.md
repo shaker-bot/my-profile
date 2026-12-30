@@ -24,7 +24,9 @@ are self-hosted from `public/fonts`, so the site makes no third-party requests.
 - **Hobbies page** (`/hobbies`). Video games, TV shows, reading, music and other things I do off
   the clock.
 - **Back-to-top** control, page transitions, and scroll reveals. All motion
-  respects `prefers-reduced-motion`.
+  respects `prefers-reduced-motion`. The navbar and the terminal are mounted
+  once for the whole site, so moving between pages only fades the content
+  under the navbar, and the terminal never comes back once opened.
 - **Link previews and search.** Every page has a canonical URL and Open Graph
   and Twitter tags, so a pasted link shows a title, description and image
   (`public/og.jpg`). The build also writes `sitemap.xml` and `robots.txt`.
@@ -105,20 +107,23 @@ PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome npm run test:e2e
 
 ```
 app/
-  layout.tsx            Root layout: metadata, font preloads, theme, backdrop
-  page.tsx              Home page, wrapped in the terminal gate
-  template.tsx          Page transition and site-wide reduced-motion config
+  layout.tsx            Root layout: metadata, font preloads, theme, backdrop,
+                        and the navbar and terminal gate shared by every page
+  page.tsx              Home page
+  template.tsx          Page transition (content only)
   sitemap.ts  robots.ts Written to sitemap.xml and robots.txt at build time
   projects/page.tsx     /projects
   hobbies/page.tsx      /hobbies
   globals.css           Design tokens (CSS variables), fonts, base styles
 components/
-  SiteGate.tsx          Locks the home page behind the terminal
+  SiteGate.tsx          Locks the home page behind the terminal; wraps every
+                        page from the layout so it remembers being opened
   Terminal.tsx          The terminal intro and its commands
   Navbar.tsx            Section links, page tabs, terminal button, mobile menu
   Hero.tsx  Highlights.tsx  Experience.tsx  Skills.tsx  Education.tsx
   OffTheClock.tsx  Footer.tsx  Projects.tsx  Hobbies.tsx
-  SectionHeader.tsx  SystemBackdrop.tsx  BackToTop.tsx  ThemeProvider.tsx  hud.tsx
+  SectionHeader.tsx  SystemBackdrop.tsx  BackToTop.tsx  ThemeProvider.tsx
+  MotionProvider.tsx  hud.tsx
 lib/
   profile.ts            Resume URL, contacts, experience, skills, education
   projects.ts           Side projects
@@ -153,7 +158,9 @@ it, so the two never disagree.
 - **Highlights:** the `outcomes` array in `components/Highlights.tsx`.
 - **Navigation:** `sectionLinks` and `pageLinks` in `components/Navbar.tsx`.
   A new page should also be added to `PAGES` and `COMMANDS` in
-  `components/Terminal.tsx`, so the terminal can open it.
+  `components/Terminal.tsx`, so the terminal can open it. A page
+  does not render the navbar itself (the layout does); give it its metadata
+  with `pageMetadata` and add its path to `ROUTES` in `lib/site.ts`.
 - **Colors:** CSS variables at the top of `app/globals.css`. The site is dark
   only (`ThemeProvider` forces the dark theme).
 

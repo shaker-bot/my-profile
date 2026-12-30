@@ -4,6 +4,7 @@ import SiteGate from "@/components/SiteGate";
 
 jest.mock("next/navigation", () => ({
   usePathname: jest.fn(() => "/"),
+  useRouter: () => ({ push: jest.fn() }),
 }));
 
 jest.mock("next/link", () => ({
@@ -84,6 +85,16 @@ describe("Navbar – home page (/)", () => {
     expect(screen.getByRole("dialog", { name: "Site navigation" })).toBeInTheDocument();
   });
 
+  it("closes the mobile menu when the page changes under it", () => {
+    const { rerender } = render(<Navbar />);
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(screen.getByRole("dialog", { name: "Site navigation" })).toBeInTheDocument();
+
+    usePathname.mockReturnValue("/projects");
+    rerender(<Navbar />);
+    expect(screen.queryByRole("dialog", { name: "Site navigation" })).not.toBeInTheDocument();
+  });
+
   it("offers a terminal button only behind the gate", () => {
     const { unmount } = render(<Navbar />);
     expect(screen.queryByRole("button", { name: "Open the terminal" })).not.toBeInTheDocument();
@@ -95,6 +106,11 @@ describe("Navbar – home page (/)", () => {
 
 describe("Navbar – hobbies page (/hobbies)", () => {
   beforeEach(() => usePathname.mockReturnValue("/hobbies"));
+
+  it("has no terminal button, since the terminal belongs to the home page", () => {
+    render(<SiteGate><Navbar /></SiteGate>);
+    expect(screen.queryByRole("button", { name: "Open the terminal" })).not.toBeInTheDocument();
+  });
 
   it("renders section links pointing to home page sections", () => {
     render(<Navbar />);

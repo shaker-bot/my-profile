@@ -107,4 +107,35 @@ test.describe("Navigation", () => {
       await expect(page.getByRole("button", { name: "AM", exact: true })).toBeInViewport();
     });
   }
+
+  test("the navbar is the same element on every page, not rebuilt per page", async ({ page }) => {
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    // A mark on the element survives only if the element itself does.
+    await nav.evaluate((el) => el.setAttribute("data-kept", "1"));
+
+    await page.getByRole("link", { name: "Projects", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Side projects" })).toBeVisible();
+    await expect(nav).toHaveAttribute("data-kept", "1");
+
+    await page.getByRole("link", { name: "Hobbies", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Beyond the Code" })).toBeVisible();
+    await expect(nav).toHaveAttribute("data-kept", "1");
+
+    await page.getByRole("link", { name: "Experience", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Work experience" })).toBeInViewport();
+    await expect(nav).toHaveAttribute("data-kept", "1");
+    // Back on the home page, the section under the reader is highlighted again.
+    await expect(page.getByRole("button", { name: "Experience" })).toHaveAttribute("aria-current", "true");
+  });
+
+  test("a page change never leaves a filter or transform on the page wrapper", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Projects", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Side projects" })).toBeVisible();
+    const wrapper = page.locator("#main-content").locator("xpath=..");
+    await expect.poll(() => wrapper.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    expect(await wrapper.evaluate((el) => getComputedStyle(el).filter)).toBe("none");
+    expect(await wrapper.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+  });
 });

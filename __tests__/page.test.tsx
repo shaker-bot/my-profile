@@ -1,9 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import Home from "@/app/page";
+import Navbar from "@/components/Navbar";
+import SiteGate from "@/components/SiteGate";
 
 jest.mock("next/navigation", () => ({
   usePathname: jest.fn(() => "/"),
+  useRouter: () => ({ push: jest.fn() }),
 }));
+
+/* The home page inside the same shell the root layout gives it. */
+const renderSite = () =>
+  render(
+    <SiteGate>
+      <Navbar />
+      <Home />
+    </SiteGate>
+  );
 
 jest.mock("next/link", () => ({
   __esModule: true,
@@ -39,7 +51,7 @@ describe("Home Page", () => {
   beforeEach(() => {
     sessionStorage.clear();
     document.documentElement.dataset.unlocked = "1";
-    render(<Home />);
+    renderSite();
   });
 
   afterEach(() => {
@@ -68,7 +80,7 @@ describe("Home Page before unlocking", () => {
   it("shows the terminal first", () => {
     sessionStorage.clear();
     delete document.documentElement.dataset.unlocked;
-    render(<Home />);
+    renderSite();
     expect(screen.getByText("Hello, I'm Abhishek Mathews.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
   });

@@ -1,4 +1,3 @@
-import Navbar from "@/components/Navbar";
 import Projects from "@/components/Projects";
 import Footer from "@/components/Footer";
 import { pageMetadata } from "@/lib/site";
@@ -12,7 +11,6 @@ export const metadata = pageMetadata({
 export default function ProjectsPage() {
   return (
     <main id="main-content" className="min-h-screen">
-      <Navbar />
       <Projects />
       <Footer />
     </main>
