@@ -39,6 +39,7 @@ describe("sitemap and robots", () => {
     expect(urls).toContain(SITE_URL);
     expect(urls).toContain(`${SITE_URL}/projects`);
     expect(urls).toContain(`${SITE_URL}/hobbies`);
+    expect(urls).toContain(`${SITE_URL}/projects/mashle`);
   });
 
   it("allows crawling and points to the sitemap", () => {

@@ -69,9 +69,9 @@ export const projects: Project[] = [
     live: "https://mashle-nu.vercel.app",
     toolGroups: [
       { label: "Build", tools: ["Next.js", "React", "TypeScript"] },
-      { label: "Data", tools: ["Postgres", "postgres.js", "Supabase", "GloVe word vectors"] },
+      { label: "Data", tools: ["Postgres", "Drizzle", "Supabase", "GloVe word vectors"] },
       { label: "Security", tools: ["scrypt passwords", "HMAC session tokens", "Rate limiting"] },
-      { label: "Deploy", tools: ["Vercel", "Supabase pooler"] },
+      { label: "Deploy", tools: ["Vercel", "Vercel AI Gateway", "Supabase pooler"] },
       { label: "Test", tools: ["Vitest"] },
     ],
   },

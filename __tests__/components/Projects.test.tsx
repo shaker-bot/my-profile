@@ -19,7 +19,22 @@ jest.mock("next/image", () => ({
   default: ({ sizes, ...props }: any) => <img {...props} />,
 }));
 
+jest.mock("next/link", () => ({
+  __esModule: true,
+  default: ({ children, href, ...props }: any) => (
+    <a href={href} {...props}>{children}</a>
+  ),
+}));
+
 describe("Projects", () => {
+  it("links to the case study from the project that has one, and only that one", () => {
+    render(<Projects />);
+    const links = screen.getAllByRole("link", { name: /read the case study/i });
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAccessibleName("Read the case study for Mashle");
+    expect(links[0]).toHaveAttribute("href", "/projects/mashle");
+  });
+
   it("renders the page heading", () => {
     render(<Projects />);
     expect(screen.getByRole("heading", { level: 1, name: "Side projects" })).toBeInTheDocument();

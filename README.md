@@ -22,6 +22,9 @@ are self-hosted from `public/fonts`, so the site makes no third-party requests.
 - **Projects page** (`/projects`). My side projects, Dawa, Mashle,
   Noidisbo and Blood Boy, with screenshots, a short write-up, the tools each one uses, and
   links to the live app (where there is one) and the repo.
+- **Case study** (`/projects/mashle`). The long read on Mashle: what it is, what
+  it had to do, the decisions behind it and what they cost, and how it's tested
+  and shipped, with links to the files in its repository.
 - **Hobbies page** (`/hobbies`). Video games, TV shows, reading, music and other things I do off
   the clock.
 - **Back-to-top** control, page transitions, and scroll reveals. All motion
@@ -118,6 +121,7 @@ app/
   sitemap.ts  robots.ts Written to sitemap.xml and robots.txt at build time
   not-found.tsx         404 page
   projects/page.tsx     /projects
+  projects/[slug]/page.tsx  /projects/<slug>, one page per case study
   hobbies/page.tsx      /hobbies
   globals.css           Design tokens (CSS variables), fonts, base styles
 components/
@@ -128,12 +132,13 @@ components/
                         identical on every page
   Hero.tsx  Highlights.tsx  FeaturedProjects.tsx  Experience.tsx  Skills.tsx
   Education.tsx
-  OffTheClock.tsx  Footer.tsx  Projects.tsx  Hobbies.tsx
+  OffTheClock.tsx  Footer.tsx  Projects.tsx  CaseStudy.tsx  Hobbies.tsx
   SectionHeader.tsx  SystemBackdrop.tsx  BackToTop.tsx  ThemeProvider.tsx
   MotionProvider.tsx
 lib/
   profile.ts            Resume URL, contacts, experience, skills, education
   projects.ts           Side projects
+  caseStudies.ts        Case studies, one per project that has one
   hobbies.ts            Hobbies
   site.ts               Site URL and the metadata shared by every page
 scripts/
@@ -155,6 +160,10 @@ it, so the two never disagree.
   The home page features the first four in that file
   (`components/FeaturedProjects.tsx`), so reorder them there to change which
   ones appear and in what order.
+- **Case studies:** `lib/caseStudies.ts`. An entry there with a project's slug
+  gets its own page at `/projects/<slug>`, a "Read the case study" link on the
+  Projects page and a place in the sitemap. Everything in the Mashle one is
+  taken from that project's README and code, so recheck it when Mashle changes.
 - **Hobbies:** `lib/hobbies.ts`. Items still titled with a placeholder (such as
   "Book Title") are hidden from the page and the terminal; a hobby with nothing
   else shows as a plain card until you fill it in. The Side Projects list is

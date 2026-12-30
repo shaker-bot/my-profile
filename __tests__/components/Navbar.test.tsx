@@ -141,6 +141,13 @@ describe("Navbar – home page (/)", () => {
     expect(screen.queryByRole("dialog", { name: "Site navigation" })).not.toBeInTheDocument();
   });
 
+  it("keeps Projects marked as the current page on a project's case study", () => {
+    usePathname.mockReturnValue("/projects/mashle");
+    render(<Navbar />);
+    expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Hobbies" })).not.toHaveAttribute("aria-current");
+  });
+
   it("offers a terminal button only behind the gate", () => {
     const { unmount } = render(<Navbar />);
     expect(screen.queryByRole("button", { name: "Open the terminal" })).not.toBeInTheDocument();

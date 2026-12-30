@@ -93,7 +93,9 @@ export default function Navbar() {
   }, [menuOpen]);
 
   const isActive = (item: NavItem) =>
-    item.section ? isHome && activeSection === item.section : pathname === item.href;
+    item.section
+      ? isHome && activeSection === item.section
+      : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
   /* "page" for a page of its own, "location" for a place within one. */
   const current = (item: NavItem) => (isActive(item) ? (item.section ? "location" : "page") : undefined);

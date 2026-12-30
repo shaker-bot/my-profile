@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import Link from "next/link";
 import { projects, type Project } from "@/lib/projects";
+import { caseStudyPath, hasCaseStudy } from "@/lib/caseStudies";
 
 /*
   /projects — side projects, one row each: screenshot in a glass frame,
@@ -110,6 +112,13 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
               <ArrowUpRight className="h-4 w-4 inline-shift" aria-hidden="true" />
               <span className="sr-only">(opens in a new tab)</span>
             </a>
+          )}
+          {hasCaseStudy(project.slug) && (
+            <Link href={caseStudyPath(project.slug)} className="group btn btn-ghost">
+              Read the case study
+              <span className="sr-only">for {project.name}</span>
+              <ArrowRight className="h-4 w-4 inline-shift" aria-hidden="true" />
+            </Link>
           )}
           <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
             <Github className="h-4 w-4" aria-hidden="true" />

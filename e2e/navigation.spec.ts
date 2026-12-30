@@ -190,3 +190,39 @@ test.describe("Navigation", () => {
     expect(await wrapper.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
   });
 });
+
+test.describe("Case study", () => {
+  test("opens from its project on the Projects page and keeps Projects highlighted", async ({ page }) => {
+    await page.goto("/projects");
+    await page.getByRole("link", { name: "Read the case study for Mashle" }).click();
+    await expect(page).toHaveURL(/\/projects\/mashle$/);
+    await expect(page.getByRole("heading", { name: "Mashle", level: 1 })).toBeVisible();
+    await expect(page).toHaveTitle(/Mashle case study/);
+    await expect(page.getByRole("link", { name: "Projects", exact: true })).toHaveAttribute("aria-current", "page");
+  });
+
+  test("covers the story from what it is to how it shipped", async ({ page }) => {
+    await page.goto("/projects/mashle");
+    for (const name of ["What it is", "What it had to do", "How it's built, and why", "What that costs", "Tested and shipped"]) {
+      await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
+    }
+    await expect(page.getByRole("link", { name: /^lib\/deal\.ts/ })).toHaveAttribute(
+      "href",
+      "https://github.com/shaker-bot/mashle/blob/main/lib/deal.ts",
+    );
+  });
+
+  test("goes back to its project on the Projects page", async ({ page }) => {
+    await page.goto("/projects/mashle");
+    await page.getByRole("link", { name: "All projects" }).click();
+    await expect(page).toHaveURL(/\/projects#mashle$/);
+    await expect(page.getByRole("heading", { name: "Mashle", level: 2 })).toBeInViewport();
+  });
+
+  test("fits a phone without scrolling sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/projects/mashle");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBe(0);
+  });
+});

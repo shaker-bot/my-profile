@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { caseStudies, caseStudyPath } from "./caseStudies";
 
 /*
   Where the site lives, and the metadata every page shares: a canonical
@@ -18,7 +19,12 @@ export const OG_IMAGE = {
 };
 
 /** Every route in the static export, for the sitemap. */
-export const ROUTES = ["/", "/projects", "/hobbies"] as const;
+export const ROUTES: string[] = [
+  "/",
+  "/projects",
+  ...caseStudies.map((study) => caseStudyPath(study.slug)),
+  "/hobbies",
+];
 
 export function pageMetadata({
   title,
@@ -27,7 +33,8 @@ export function pageMetadata({
 }: {
   title: string;
   description: string;
-  path: (typeof ROUTES)[number];
+  /** One of ROUTES. */
+  path: string;
 }): Metadata {
   return {
     title,

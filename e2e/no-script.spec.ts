@@ -22,6 +22,12 @@ test.describe("Without JavaScript", () => {
     await expect(page.getByRole("heading", { name: "Dawa" })).toBeVisible();
   });
 
+  test("case study shows its content", async ({ page }) => {
+    await page.goto("/projects/mashle");
+    await expect(page.getByRole("heading", { name: "Mashle", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Rooms without accounts" })).toBeVisible();
+  });
+
   test("hobbies page shows its content", async ({ page }) => {
     await page.goto("/hobbies");
     await expect(page.getByRole("heading", { name: "Beyond the Code" })).toBeVisible();
